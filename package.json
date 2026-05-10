@@ -1,0 +1,11 @@
+{
+  "name": "code-striker",
+  "version": "1.0.0",
+  "description": "Code Striker — gamified 60-stage Python learning PWA for ~age-11 (soccer + arena hero theme).",
+  "private": true,
+  "scripts": {
+    "dev": "npx serve public -l 3002",
+    "start": "npx serve public"
+  },
+  "license": "UNLICENSED"
+}

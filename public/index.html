@@ -1,0 +1,2368 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Code Striker">
+<meta name="theme-color" content="#f97316">
+<meta name="description" content="Code Striker — 60-stage Python arena. Climb the divisions, master every move.">
+<title>Code Striker</title>
+<link rel="manifest" href="/manifest.json">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png">
+<link rel="icon" type="image/png" sizes="512x512" href="/icons/icon-512.png">
+<style>
+  :root {
+    --bg: #0f172a;
+    --bg2: #1e293b;
+    --bg3: #334155;
+    --accent: #f97316;
+    --accent2: #fb923c;
+    --text: #f1f5f9;
+    --text2: #94a3b8;
+    --green: #10b981;
+    --red: #ef4444;
+    --yellow: #fbbf24;
+    --purple: #a855f7;
+    --code-bg: #0b1220;
+    --border: rgba(255,255,255,0.08);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html, body { overscroll-behavior-y: contain; }
+  body {
+    background: var(--bg);
+    background-image:
+      radial-gradient(ellipse at 8% -10%, rgba(168,85,247,0.22) 0%, transparent 55%),
+      radial-gradient(ellipse at 100% 0%, rgba(249,115,22,0.18) 0%, transparent 55%),
+      radial-gradient(ellipse at 50% 110%, rgba(251,146,60,0.15) 0%, transparent 60%),
+      linear-gradient(180deg, #0f172a 0%, #1a0f2e 60%, #2a1018 100%);
+    background-attachment: fixed;
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    font-size: 16px;
+    min-height: 100vh;
+    padding-bottom: calc(80px + env(safe-area-inset-bottom, 0));
+    line-height: 1.4;
+  }
+  button { font-family: inherit; }
+
+  /* ============== HEADER ============== */
+  .header {
+    background: linear-gradient(135deg, rgba(15,23,42,0.85) 0%, rgba(45,15,55,0.85) 100%);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    color: var(--text); padding: 14px 16px 12px;
+    position: sticky; top: 0; z-index: 100;
+    padding-top: calc(14px + env(safe-area-inset-top, 0));
+  }
+  .header-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+  .header-brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .avatar-badge {
+    width: 38px; height: 38px; border-radius: 12px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px;
+    box-shadow: 0 4px 14px rgba(249,115,22,0.45), inset 0 -2px 0 rgba(0,0,0,0.2);
+    flex-shrink: 0;
+  }
+  .header h1 {
+    font-size: 18px; font-weight: 900; letter-spacing: 0.3px;
+    background: linear-gradient(90deg, #fb923c, #fde047);
+    -webkit-background-clip: text; background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .header .sub { font-size: 11px; color: var(--text2); margin-top: 1px; font-weight: 600; }
+  .stats { display: flex; gap: 6px; flex-shrink: 0; }
+  .stat-pill {
+    background: rgba(249,115,22,0.15);
+    border: 1px solid rgba(249,115,22,0.35);
+    color: #fde047;
+    padding: 5px 10px; border-radius: 999px;
+    font-size: 12px; font-weight: 800;
+    display: flex; align-items: center; gap: 4px;
+  }
+  .stat-pill.lvl { background: rgba(168,85,247,0.18); border-color: rgba(168,85,247,0.4); color: #d8b4fe; }
+  .stat-pill.streak { background: rgba(239,68,68,0.18); border-color: rgba(239,68,68,0.4); color: #fca5a5; }
+
+  /* ============== SCREENS ============== */
+  .screen { display: none; padding: 16px 14px 24px; max-width: 720px; margin: 0 auto; }
+  .screen.active { display: block; animation: fadeIn .25s ease-out; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+  /* ============== SHARED ============== */
+  .section-title {
+    font-size: 11px; font-weight: 800; color: var(--text2);
+    text-transform: uppercase; letter-spacing: 1.4px;
+    margin: 8px 4px 10px;
+  }
+  .back-btn {
+    background: rgba(255,255,255,0.06); border: 1px solid var(--border);
+    color: var(--accent2); border-radius: 10px;
+    padding: 8px 14px; font-size: 14px; font-weight: 700;
+    margin-bottom: 14px; cursor: pointer;
+    display: inline-flex; align-items: center; gap: 6px;
+  }
+  .back-btn:active { transform: translateY(1px); }
+  .btn {
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    color: white; border: none;
+    border-radius: 12px; padding: 14px 18px;
+    font-size: 15px; font-weight: 800; cursor: pointer;
+    width: 100%; margin-top: 6px;
+    box-shadow: 0 6px 18px rgba(249,115,22,0.4);
+    letter-spacing: 0.3px;
+  }
+  .btn:active { opacity: 0.92; transform: translateY(1px); }
+  .btn-outline {
+    background: transparent; color: var(--accent2);
+    border: 2px solid var(--accent); box-shadow: none;
+  }
+  .btn-ghost {
+    background: rgba(255,255,255,0.05); color: var(--text2);
+    border: 1px solid var(--border); box-shadow: none;
+  }
+  .btn-danger {
+    background: linear-gradient(135deg, #ef4444, #b91c1c);
+    box-shadow: 0 6px 18px rgba(239,68,68,0.35);
+  }
+
+  /* ============== HOME / DIVISION LADDER ============== */
+  .home-hero {
+    background: linear-gradient(135deg, rgba(168,85,247,0.18), rgba(249,115,22,0.18));
+    border: 1px solid var(--border);
+    border-radius: 18px; padding: 16px 18px;
+    margin-bottom: 16px;
+    position: relative; overflow: hidden;
+  }
+  .home-hero::after {
+    content: ''; position: absolute; top: -30px; right: -30px;
+    width: 120px; height: 120px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(253,224,71,0.25), transparent 70%);
+    pointer-events: none;
+  }
+  .home-hero h2 { font-size: 18px; font-weight: 900; margin-bottom: 4px; }
+  .home-hero p { font-size: 13px; color: var(--text2); }
+  .home-hero .meta { display: flex; gap: 12px; margin-top: 10px; }
+  .home-hero .meta div { font-size: 12px; color: var(--text2); }
+  .home-hero .meta b { color: var(--accent2); font-weight: 800; font-size: 16px; display: block; }
+
+  .div-card {
+    background: linear-gradient(135deg, rgba(30,41,59,0.85), rgba(15,23,42,0.85));
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--div-color, var(--accent));
+    border-radius: 16px; padding: 14px 14px 12px;
+    margin-bottom: 12px; cursor: pointer;
+    transition: transform .12s, border-color .12s, box-shadow .15s;
+    position: relative; overflow: hidden;
+  }
+  .div-card:active { transform: scale(0.985); }
+  .div-card.locked { opacity: 0.5; cursor: not-allowed; }
+  .div-card.complete { box-shadow: 0 0 0 1px rgba(16,185,129,0.4), 0 6px 24px rgba(16,185,129,0.15); }
+  .div-card-top { display: flex; align-items: center; gap: 12px; }
+  .div-crest {
+    width: 52px; height: 52px; border-radius: 14px;
+    background: linear-gradient(135deg, var(--div-color, var(--accent)), rgba(255,255,255,0.08));
+    display: flex; align-items: center; justify-content: center;
+    font-size: 28px; flex-shrink: 0;
+    box-shadow: 0 4px 14px rgba(0,0,0,0.4), inset 0 -3px 0 rgba(0,0,0,0.25);
+  }
+  .div-info { flex: 1; min-width: 0; }
+  .div-name { font-size: 16px; font-weight: 900; letter-spacing: 0.2px; }
+  .div-sub { font-size: 12px; color: var(--text2); margin-top: 1px; }
+  .div-coach {
+    font-size: 11.5px; color: var(--text2); margin-top: 4px; font-style: italic;
+    overflow: hidden; text-overflow: ellipsis; display: -webkit-box;
+    -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+  }
+  .div-coach b { color: var(--div-color, var(--accent2)); font-style: normal; font-weight: 800; }
+  .div-pill {
+    background: rgba(255,255,255,0.06); border-radius: 999px;
+    padding: 4px 10px; font-size: 11px; font-weight: 800; color: var(--text2);
+    flex-shrink: 0;
+  }
+  .div-pill.complete { background: rgba(16,185,129,0.2); color: #6ee7b7; }
+  .dot-row {
+    display: flex; gap: 4px; margin-top: 12px;
+    justify-content: space-between;
+  }
+  .dot {
+    flex: 1; height: 7px; border-radius: 4px;
+    background: rgba(255,255,255,0.08);
+    transition: background .2s;
+  }
+  .dot.active { background: var(--div-color, var(--accent)); box-shadow: 0 0 8px var(--div-color, var(--accent)); }
+  .dot.done { background: var(--green); }
+  .dot.star3 { background: var(--yellow); box-shadow: 0 0 8px var(--yellow); }
+  .dot.locked { background: rgba(255,255,255,0.05); }
+
+  /* ============== STAGES SCREEN ============== */
+  .stages-hero {
+    background: linear-gradient(135deg, var(--div-color, var(--accent)), rgba(0,0,0,0.4));
+    border-radius: 18px; padding: 18px;
+    margin-bottom: 16px; position: relative; overflow: hidden;
+  }
+  .stages-hero::before {
+    content: ''; position: absolute; inset: 0;
+    background: radial-gradient(circle at 80% 20%, rgba(255,255,255,0.18), transparent 50%);
+    pointer-events: none;
+  }
+  .stages-hero-row { display: flex; align-items: center; gap: 14px; position: relative; }
+  .stages-hero .crest { font-size: 44px; }
+  .stages-hero h2 { font-size: 22px; font-weight: 900; }
+  .stages-hero .coach-line {
+    font-size: 13px; opacity: 0.95; margin-top: 6px; font-style: italic;
+  }
+  .stages-hero .coach-line b { font-style: normal; font-weight: 800; }
+
+  .stage-card {
+    background: rgba(30,41,59,0.7); border: 1px solid var(--border);
+    border-radius: 14px; padding: 12px 14px; margin-bottom: 10px;
+    cursor: pointer; display: flex; align-items: center; gap: 12px;
+    transition: transform .12s, border-color .12s;
+  }
+  .stage-card:active { transform: scale(0.985); }
+  .stage-card.locked { opacity: 0.45; cursor: not-allowed; }
+  .stage-card.done { border-color: rgba(16,185,129,0.4); background: linear-gradient(135deg, rgba(16,185,129,0.10), rgba(30,41,59,0.7)); }
+  .stage-card.next { border-color: var(--div-color, var(--accent)); box-shadow: 0 0 0 1px var(--div-color, var(--accent)) inset, 0 4px 16px rgba(249,115,22,0.18); }
+  .stage-icon {
+    width: 44px; height: 44px; border-radius: 12px;
+    background: linear-gradient(135deg, var(--div-color, var(--accent)), rgba(0,0,0,0.3));
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px; flex-shrink: 0;
+    box-shadow: inset 0 -2px 0 rgba(0,0,0,0.3);
+  }
+  .stage-card.locked .stage-icon { background: var(--bg3); }
+  .stage-card.done .stage-icon { background: linear-gradient(135deg, var(--green), #34d399); }
+  .stage-meta { flex: 1; min-width: 0; }
+  .stage-title { font-size: 14.5px; font-weight: 800; }
+  .stage-intro { font-size: 12px; color: var(--text2); margin-top: 2px;
+    overflow: hidden; text-overflow: ellipsis; display: -webkit-box;
+    -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+  }
+  .stage-stars { font-size: 11px; margin-top: 4px; letter-spacing: 1px; }
+  .stage-status { font-size: 18px; flex-shrink: 0; }
+
+  /* ============== STAGE (LESSON) SCREEN ============== */
+  .lesson-hero {
+    background: linear-gradient(135deg, var(--div-color, var(--accent)) 0%, rgba(168,85,247,0.6) 100%);
+    border-radius: 16px; padding: 18px; margin-bottom: 14px;
+    position: relative; overflow: hidden;
+  }
+  .lesson-hero::before {
+    content: ''; position: absolute; inset: 0;
+    background: radial-gradient(ellipse at 90% 10%, rgba(255,255,255,0.22), transparent 55%);
+    pointer-events: none;
+  }
+  .lesson-hero .badge-row {
+    display: flex; align-items: center; gap: 10px; margin-bottom: 10px;
+    font-size: 11px; font-weight: 800; letter-spacing: 1px; text-transform: uppercase;
+    opacity: 0.95;
+  }
+  .lesson-hero .badge-row .crest-mini { font-size: 18px; }
+  .lesson-hero h2 { font-size: 22px; font-weight: 900; line-height: 1.2; }
+  .lesson-hero p.intro { font-size: 14px; opacity: 0.95; margin-top: 8px; line-height: 1.45; }
+  .coach-quote {
+    background: rgba(0,0,0,0.25); border-radius: 12px;
+    padding: 10px 12px; margin-top: 12px;
+    font-size: 13px; line-height: 1.45; font-style: italic;
+    border-left: 3px solid rgba(255,255,255,0.5);
+  }
+  .coach-quote b { font-style: normal; font-weight: 800; color: #fde047; }
+
+  .step-card {
+    background: rgba(30,41,59,0.85); border: 1px solid var(--border);
+    border-radius: 14px; padding: 14px 16px; margin-bottom: 12px;
+  }
+  .step-label {
+    font-size: 10.5px; font-weight: 800; color: var(--accent2);
+    text-transform: uppercase; letter-spacing: 1.2px; margin-bottom: 6px;
+  }
+  .step-card h3 { font-size: 16px; margin-bottom: 8px; font-weight: 800; }
+  .step-card p { line-height: 1.55; color: var(--text); margin-bottom: 6px; font-size: 14px; }
+  .step-card code {
+    background: rgba(0,0,0,0.4); color: #fde047; padding: 1px 6px;
+    border-radius: 4px; font-family: 'SF Mono', Menlo, Consolas, monospace;
+    font-size: 13px;
+  }
+
+  pre.code {
+    background: var(--code-bg); color: var(--text);
+    border-radius: 10px; padding: 12px 14px;
+    font-family: 'SF Mono', Menlo, Consolas, monospace;
+    font-size: 13.5px; line-height: 1.55;
+    overflow-x: auto; margin: 8px 0;
+    white-space: pre;
+    border: 1px solid rgba(255,255,255,0.06);
+  }
+  pre.code .kw { color: #f472b6; font-weight: 600; }
+  pre.code .str { color: #fde047; }
+  pre.code .num { color: #93c5fd; }
+  pre.code .com { color: #64748b; font-style: italic; }
+  pre.code .fn { color: #67e8f9; }
+  pre.code .id { color: var(--text); }
+
+  /* ============== QUIZ ============== */
+  .quiz {
+    background: rgba(15,23,42,0.7); border: 1px solid var(--border);
+    border-radius: 14px; padding: 14px; margin-bottom: 12px;
+  }
+  .quiz-q { font-size: 15px; font-weight: 800; margin-bottom: 10px; line-height: 1.4; }
+  .quiz-q .q-num { color: var(--accent2); margin-right: 6px; }
+  .quiz-opt {
+    display: block; width: 100%; text-align: left;
+    background: rgba(255,255,255,0.04);
+    border: 2px solid var(--border);
+    color: var(--text); border-radius: 10px;
+    padding: 13px 14px; margin-bottom: 8px;
+    font-size: 14px; cursor: pointer;
+    transition: border-color .12s, background .12s, transform .08s;
+    min-height: 44px;
+  }
+  .quiz-opt:active { transform: scale(0.99); }
+  .quiz-opt.correct { border-color: var(--green); background: rgba(16,185,129,0.18); color: #d1fae5; }
+  .quiz-opt.wrong { border-color: var(--red); background: rgba(239,68,68,0.18); color: #fecaca; }
+  .quiz-opt.locked { pointer-events: none; }
+  .quiz-feedback {
+    font-size: 13px; margin-top: 8px; padding: 10px 12px; border-radius: 8px;
+    line-height: 1.45;
+  }
+  .quiz-feedback.ok { background: rgba(16,185,129,0.15); color: #6ee7b7; border: 1px solid rgba(16,185,129,0.3); }
+  .quiz-feedback.no { background: rgba(239,68,68,0.15); color: #fca5a5; border: 1px solid rgba(239,68,68,0.3); }
+  .quiz-progress {
+    display: flex; gap: 6px; margin-bottom: 10px;
+  }
+  .quiz-progress .qp {
+    flex: 1; height: 5px; border-radius: 3px;
+    background: rgba(255,255,255,0.08);
+  }
+  .quiz-progress .qp.active { background: var(--accent); }
+  .quiz-progress .qp.ok { background: var(--green); }
+  .quiz-progress .qp.no { background: var(--red); }
+
+  /* ============== COMPLETION ============== */
+  .complete-card {
+    background: linear-gradient(135deg, var(--green), #059669);
+    border-radius: 16px; padding: 20px;
+    margin: 14px 0 8px; text-align: center;
+    box-shadow: 0 12px 32px rgba(16,185,129,0.35);
+  }
+  .complete-card.fail {
+    background: linear-gradient(135deg, #f59e0b, #d97706);
+    box-shadow: 0 12px 32px rgba(245,158,11,0.3);
+  }
+  .complete-card h2 { font-size: 24px; margin-bottom: 6px; font-weight: 900; }
+  .complete-card .stars-big { font-size: 32px; margin: 8px 0; letter-spacing: 4px; }
+  .complete-card p { opacity: 0.95; font-size: 14px; }
+  .complete-card .xp-row {
+    background: rgba(0,0,0,0.2); border-radius: 10px;
+    padding: 8px 12px; margin-top: 10px;
+    display: inline-block; font-weight: 800;
+  }
+
+  /* ============== CINEMATIC OVERLAY ============== */
+  .cinematic {
+    position: fixed; inset: 0; z-index: 500;
+    background: linear-gradient(135deg, rgba(15,23,42,0.96), rgba(45,15,55,0.96));
+    backdrop-filter: blur(18px);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 24px; text-align: center;
+    animation: cineIn .4s ease-out;
+  }
+  .cinematic[hidden] { display: none !important; }
+  @keyframes cineIn { from { opacity: 0; transform: scale(0.96); } to { opacity: 1; transform: none; } }
+  .cine-crest {
+    font-size: 90px; margin-bottom: 8px;
+    filter: drop-shadow(0 0 22px var(--div-color, var(--accent)));
+    animation: pulse 1.6s ease-in-out infinite;
+  }
+  @keyframes pulse { 50% { transform: scale(1.06); } }
+  .cine-title {
+    font-size: 32px; font-weight: 900; letter-spacing: 1px;
+    background: linear-gradient(90deg, #fde047, var(--accent2));
+    -webkit-background-clip: text; background-clip: text;
+    -webkit-text-fill-color: transparent;
+    margin-bottom: 6px;
+  }
+  .cine-sub { font-size: 14px; color: var(--text2); margin-bottom: 18px; }
+  .cine-coach {
+    background: rgba(255,255,255,0.06); border: 1px solid var(--border);
+    border-radius: 14px; padding: 16px 18px; max-width: 480px;
+    margin-bottom: 22px; line-height: 1.5; font-style: italic; font-size: 15px;
+  }
+  .cine-coach b { font-style: normal; font-weight: 800; color: var(--accent2); display: block; margin-bottom: 4px; }
+  .cine-btn {
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    color: white; border: none;
+    border-radius: 14px; padding: 14px 32px;
+    font-size: 16px; font-weight: 900; cursor: pointer;
+    box-shadow: 0 10px 28px rgba(249,115,22,0.5);
+    letter-spacing: 0.5px;
+  }
+
+  /* ============== AVATAR PICKER ============== */
+  .avatar-picker {
+    position: fixed; inset: 0; z-index: 600;
+    background: linear-gradient(180deg, #0f172a 0%, #1a0f2e 100%);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 24px;
+  }
+  .avatar-picker[hidden] { display: none !important; }
+  .avatar-picker h2 {
+    font-size: 26px; font-weight: 900; text-align: center; margin-bottom: 6px;
+    background: linear-gradient(90deg, #fb923c, #fde047);
+    -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+  }
+  .avatar-picker .ap-sub { color: var(--text2); text-align: center; margin-bottom: 22px; font-size: 14px; }
+  .avatar-grid {
+    display: grid; grid-template-columns: 1fr; gap: 12px; width: 100%; max-width: 380px;
+  }
+  .avatar-card {
+    background: rgba(30,41,59,0.85); border: 2px solid var(--border);
+    border-radius: 16px; padding: 16px; cursor: pointer;
+    display: flex; align-items: center; gap: 14px;
+    transition: transform .12s, border-color .12s;
+  }
+  .avatar-card:active { transform: scale(0.98); }
+  .avatar-card .ava {
+    width: 56px; height: 56px; border-radius: 14px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    display: flex; align-items: center; justify-content: center; font-size: 32px;
+    flex-shrink: 0;
+  }
+  .avatar-card .ava-mage { background: linear-gradient(135deg, var(--purple), #c084fc); }
+  .avatar-card .ava-cap { background: linear-gradient(135deg, #3b82f6, #60a5fa); }
+  .avatar-card h3 { font-size: 17px; font-weight: 900; }
+  .avatar-card p { font-size: 12px; color: var(--text2); margin-top: 2px; }
+
+  /* ============== TROPHIES ============== */
+  .crest-row {
+    display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px;
+    margin-bottom: 18px;
+  }
+  .crest-cell {
+    aspect-ratio: 1; background: rgba(255,255,255,0.04);
+    border: 1px solid var(--border); border-radius: 12px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    font-size: 22px; gap: 2px;
+  }
+  .crest-cell.complete {
+    background: linear-gradient(135deg, var(--cc, var(--accent)), rgba(0,0,0,0.3));
+    border-color: var(--cc, var(--accent));
+    box-shadow: 0 0 14px var(--cc, var(--accent));
+  }
+  .crest-cell .cc-num { font-size: 9px; font-weight: 800; opacity: 0.9; }
+  .badge-grid {
+    display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px;
+  }
+  .badge {
+    aspect-ratio: 1; background: rgba(255,255,255,0.03);
+    border: 1px solid var(--border); border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px; position: relative;
+  }
+  .badge.earned { background: linear-gradient(135deg, var(--bcol, var(--accent)), rgba(0,0,0,0.3)); border-color: var(--bcol, var(--accent)); }
+  .badge.locked { opacity: 0.35; font-size: 16px; }
+  .badge .stars-mini {
+    position: absolute; bottom: 1px; left: 0; right: 0; text-align: center;
+    font-size: 7px; letter-spacing: 1px; line-height: 1;
+  }
+  .div-section { margin-bottom: 16px; }
+  .div-section .ds-head {
+    display: flex; align-items: center; gap: 8px; margin-bottom: 6px;
+    font-size: 12px; font-weight: 800; color: var(--text2); text-transform: uppercase; letter-spacing: 1px;
+  }
+  .div-section .ds-head .dot-c { width: 10px; height: 10px; border-radius: 50%; background: var(--ds-col, var(--accent)); }
+
+  /* ============== PROFILE ============== */
+  .profile-card {
+    background: linear-gradient(135deg, rgba(168,85,247,0.18), rgba(249,115,22,0.18));
+    border: 1px solid var(--border);
+    border-radius: 18px; padding: 20px; margin-bottom: 14px;
+    text-align: center;
+  }
+  .profile-card .big-ava {
+    width: 84px; height: 84px; border-radius: 22px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    display: flex; align-items: center; justify-content: center; font-size: 48px;
+    margin: 0 auto 10px;
+    box-shadow: 0 8px 24px rgba(249,115,22,0.4);
+  }
+  .profile-card .big-ava.mage { background: linear-gradient(135deg, var(--purple), #c084fc); }
+  .profile-card .big-ava.cap { background: linear-gradient(135deg, #3b82f6, #60a5fa); }
+  .profile-card h2 { font-size: 22px; font-weight: 900; }
+  .profile-card .lvl-tag {
+    display: inline-block; background: rgba(168,85,247,0.25); color: #d8b4fe;
+    border-radius: 999px; padding: 4px 12px; font-size: 12px; font-weight: 800;
+    margin-top: 4px;
+  }
+  .stat-grid {
+    display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px;
+    margin-bottom: 14px;
+  }
+  .stat-tile {
+    background: rgba(30,41,59,0.85); border: 1px solid var(--border);
+    border-radius: 14px; padding: 14px;
+  }
+  .stat-tile .lab { font-size: 11px; color: var(--text2); text-transform: uppercase; letter-spacing: 1px; font-weight: 700; }
+  .stat-tile .num { font-size: 24px; font-weight: 900; margin-top: 4px; color: var(--accent2); }
+  .stat-tile.purple .num { color: #d8b4fe; }
+  .stat-tile.green .num { color: #6ee7b7; }
+  .stat-tile.red .num { color: #fca5a5; }
+
+  .pbar { background: rgba(255,255,255,0.06); height: 8px; border-radius: 6px; overflow: hidden; margin: 6px 0; }
+  .pbar-fill { height: 100%; transition: width .5s; background: linear-gradient(90deg, var(--pcol, var(--accent)), var(--accent2)); }
+  .div-prog-row {
+    background: rgba(30,41,59,0.7); border: 1px solid var(--border);
+    border-radius: 12px; padding: 10px 12px; margin-bottom: 8px;
+  }
+  .div-prog-row .top { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; }
+  .div-prog-row .top .crest-mini { font-size: 18px; }
+  .div-prog-row .top .nm { flex: 1; font-size: 13px; font-weight: 800; }
+  .div-prog-row .top .pc { font-size: 12px; color: var(--text2); font-weight: 700; }
+
+  /* ============== BOTTOM NAV ============== */
+  .nav {
+    position: fixed; bottom: 0; left: 0; right: 0;
+    background: rgba(15,23,42,0.92);
+    backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+    border-top: 1px solid var(--border);
+    display: flex; z-index: 100;
+    padding-bottom: env(safe-area-inset-bottom, 0);
+  }
+  .nav-btn {
+    flex: 1; padding: 10px 4px 8px;
+    background: none; border: none; color: var(--text2);
+    font-size: 11px; font-weight: 700;
+    display: flex; flex-direction: column; align-items: center; gap: 3px;
+    cursor: pointer; min-height: 56px;
+    transition: color .12s;
+  }
+  .nav-btn.active { color: var(--accent2); }
+  .nav-btn .ico { font-size: 22px; line-height: 1; }
+  .nav-btn.active .ico { filter: drop-shadow(0 0 6px var(--accent)); }
+
+  /* ============== INSTALL BAR ============== */
+  .install-bar {
+    position: fixed; left: 12px; right: 12px;
+    bottom: calc(76px + env(safe-area-inset-bottom, 0));
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    color: white; border-radius: 14px; padding: 12px 14px; z-index: 200;
+    display: flex; align-items: center; gap: 10px;
+    box-shadow: 0 10px 26px rgba(249,115,22,0.5);
+  }
+  .install-bar[hidden] { display: none !important; }
+  .install-bar .ico { font-size: 24px; }
+  .install-bar .copy { flex: 1; font-size: 13px; line-height: 1.3; }
+  .install-bar .copy strong { display: block; font-size: 14px; font-weight: 800; }
+  .install-bar .copy small { opacity: 0.9; font-size: 11px; }
+  .install-bar button {
+    background: white; color: #c2410c; border: none;
+    border-radius: 8px; padding: 8px 12px;
+    font-weight: 800; font-size: 13px; cursor: pointer;
+  }
+  .install-bar .x { background: transparent; color: white; padding: 4px 8px; font-size: 18px; font-weight: 700; }
+
+  .ios-sheet {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.65); z-index: 300;
+    display: flex; align-items: flex-end;
+  }
+  .ios-sheet[hidden] { display: none !important; }
+  .ios-sheet-inner {
+    background: var(--bg2); color: var(--text);
+    border-radius: 18px 18px 0 0; padding: 24px 20px;
+    padding-bottom: calc(24px + env(safe-area-inset-bottom, 0));
+    width: 100%;
+  }
+  .ios-sheet h3 { color: var(--accent2); margin-bottom: 12px; font-size: 18px; font-weight: 900; }
+  .ios-sheet ol { padding-left: 22px; line-height: 1.7; font-size: 14px; }
+  .ios-sheet ol li { margin-bottom: 6px; }
+  .ios-sheet strong { color: var(--accent2); }
+
+  /* ============== TOAST ============== */
+  .toast {
+    position: fixed; left: 50%; transform: translateX(-50%);
+    bottom: calc(100px + env(safe-area-inset-bottom, 0));
+    background: rgba(15,23,42,0.95); color: var(--text);
+    border: 1px solid var(--border);
+    padding: 10px 18px; border-radius: 999px;
+    font-size: 13px; font-weight: 800;
+    z-index: 400; opacity: 0; transition: opacity .25s, transform .25s;
+    pointer-events: none;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(-6px); }
+
+  /* ============== CONFIRM DIALOG ============== */
+  .confirm-back {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.65); z-index: 350;
+    display: flex; align-items: center; justify-content: center;
+    padding: 20px;
+  }
+  .confirm-back[hidden] { display: none !important; }
+  .confirm-box {
+    background: var(--bg2); border: 1px solid var(--border);
+    border-radius: 16px; padding: 20px; max-width: 360px; width: 100%;
+  }
+  .confirm-box h3 { font-size: 17px; margin-bottom: 8px; font-weight: 900; }
+  .confirm-box p { font-size: 14px; color: var(--text2); margin-bottom: 14px; line-height: 1.45; }
+  .confirm-box .row { display: flex; gap: 8px; }
+  .confirm-box .row button { flex: 1; margin-top: 0; }
+</style>
+</head>
+<body>
+
+<!-- ============== AVATAR PICKER ============== -->
+<div id="avatarPicker" class="avatar-picker" hidden>
+  <h2>Choose Your Avatar</h2>
+  <div class="ap-sub">Pick your fighter. You can keep playing as them all the way to legend tier.</div>
+  <div class="avatar-grid">
+    <button class="avatar-card" data-ava="striker" type="button">
+      <div class="ava">⚽</div>
+      <div><h3>Striker</h3><p>Fearless. Goes for goal every chance.</p></div>
+    </button>
+    <button class="avatar-card" data-ava="mage" type="button">
+      <div class="ava ava-mage">🧙</div>
+      <div><h3>Mage</h3><p>Reads the field. Outsmarts the bug.</p></div>
+    </button>
+    <button class="avatar-card" data-ava="captain" type="button">
+      <div class="ava ava-cap">🛡️</div>
+      <div><h3>Captain</h3><p>Steady leader. Holds the line, lifts the team.</p></div>
+    </button>
+  </div>
+</div>
+
+<!-- ============== HEADER ============== -->
+<div class="header">
+  <div class="header-row">
+    <div class="header-brand">
+      <div class="avatar-badge" id="avatarBadge">⚽</div>
+      <div>
+        <h1>CODE STRIKER</h1>
+        <div class="sub">60 stages. 6 divisions. One legend.</div>
+      </div>
+    </div>
+    <div class="stats">
+      <span class="stat-pill lvl" id="lvlPill">Lv 1</span>
+      <span class="stat-pill" id="xpPill">⭐ 0</span>
+      <span class="stat-pill streak" id="streakPill">🔥 0</span>
+    </div>
+  </div>
+</div>
+
+<!-- ============== HOME / DIVISION LADDER ============== -->
+<div id="homeScreen" class="screen active">
+  <div class="home-hero">
+    <h2 id="heroTitle">Welcome to the Arena</h2>
+    <p id="heroBlurb">Climb six divisions. Beat 10 stages each. Earn the Legend crown.</p>
+    <div class="meta">
+      <div><b id="metaStages">0 / 60</b>Stages cleared</div>
+      <div><b id="metaStars">0 / 180</b>Stars earned</div>
+      <div><b id="metaDivs">0 / 6</b>Divisions</div>
+    </div>
+  </div>
+  <div class="section-title">The Ladder</div>
+  <div id="divisionsList"></div>
+</div>
+
+<!-- ============== STAGES SCREEN ============== -->
+<div id="stagesScreen" class="screen"></div>
+
+<!-- ============== STAGE (LESSON) SCREEN ============== -->
+<div id="stageScreen" class="screen"></div>
+
+<!-- ============== TROPHIES ============== -->
+<div id="trophyScreen" class="screen">
+  <div class="section-title">Division Crests</div>
+  <div class="crest-row" id="crestRow"></div>
+  <div class="section-title">Stage Badges (60)</div>
+  <div id="badgeBoard"></div>
+</div>
+
+<!-- ============== PROFILE ============== -->
+<div id="profileScreen" class="screen">
+  <div class="profile-card">
+    <div class="big-ava" id="bigAva">⚽</div>
+    <h2 id="profileName">Striker</h2>
+    <div class="lvl-tag" id="profileLvl">Level 1 — Rookie</div>
+  </div>
+  <div class="stat-grid">
+    <div class="stat-tile"><div class="lab">Total XP</div><div class="num" id="pXp">0</div></div>
+    <div class="stat-tile purple"><div class="lab">Total Stars</div><div class="num" id="pStars">0</div></div>
+    <div class="stat-tile red"><div class="lab">Streak</div><div class="num" id="pStreak">0</div></div>
+    <div class="stat-tile green"><div class="lab">Longest Streak</div><div class="num" id="pLongest">0</div></div>
+  </div>
+  <div class="section-title">Division Progress</div>
+  <div id="profileDivBars"></div>
+  <div style="margin-top:16px;display:flex;flex-direction:column;gap:8px;">
+    <button class="btn btn-ghost" id="changeAvaBtn">Change Avatar</button>
+    <button class="btn btn-danger" id="resetBtn">Reset Progress</button>
+  </div>
+</div>
+
+<!-- ============== BOTTOM NAV ============== -->
+<nav class="nav">
+  <button class="nav-btn active" data-screen="homeScreen" type="button"><span class="ico">🏠</span><span>Home</span></button>
+  <button class="nav-btn" data-screen="stagesScreen" data-jump="current" type="button"><span class="ico">⚔️</span><span>Stages</span></button>
+  <button class="nav-btn" data-screen="trophyScreen" type="button"><span class="ico">🏆</span><span>Trophies</span></button>
+  <button class="nav-btn" data-screen="profileScreen" type="button"><span class="ico">👤</span><span>Profile</span></button>
+</nav>
+
+<!-- ============== CINEMATIC ============== -->
+<div id="cinematic" class="cinematic" hidden>
+  <div class="cine-crest" id="cineCrest">🏆</div>
+  <div class="cine-title" id="cineTitle">DIVISION CLEARED</div>
+  <div class="cine-sub" id="cineSub">You crushed all 10 stages.</div>
+  <div class="cine-coach" id="cineCoach"></div>
+  <button class="cine-btn" id="cineBtn" type="button">Onwards →</button>
+</div>
+
+<!-- ============== INSTALL BAR ============== -->
+<div id="installBar" class="install-bar" hidden>
+  <span class="ico">⬇️</span>
+  <div class="copy">
+    <strong>Install Code Striker</strong>
+    <small>Add to Home Screen — full-screen, offline.</small>
+  </div>
+  <button id="installBtn" type="button">Install</button>
+  <button id="installDismiss" class="x" aria-label="Dismiss" type="button">✕</button>
+</div>
+
+<div id="iosSheet" class="ios-sheet" hidden>
+  <div class="ios-sheet-inner">
+    <h3>Add to Home Screen — iPhone / iPad</h3>
+    <ol>
+      <li>Tap the <strong>Share</strong> icon (square with up-arrow) at the bottom of Safari.</li>
+      <li>Scroll and tap <strong>Add to Home Screen</strong>.</li>
+      <li>Tap <strong>Add</strong> — the Code Striker icon will appear on your home screen.</li>
+      <li>Open from there for full-screen mode.</li>
+    </ol>
+    <button id="iosClose" class="btn" type="button">Got it</button>
+  </div>
+</div>
+
+<!-- ============== CONFIRM DIALOG ============== -->
+<div id="confirmBack" class="confirm-back" hidden>
+  <div class="confirm-box">
+    <h3 id="confirmTitle">Are you sure?</h3>
+    <p id="confirmMsg">This cannot be undone.</p>
+    <div class="row">
+      <button class="btn btn-ghost" id="confirmNo" type="button">Cancel</button>
+      <button class="btn btn-danger" id="confirmYes" type="button">Yes</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============== TOAST ============== -->
+<div id="toast" class="toast"></div>
+
+<script>
+// Code Striker — 60-stage Python curriculum
+// Inlined into the PWA. No module exports.
+
+const COACHES = [
+  { div: 1, name: "Coach Striker", emoji: "⚽", color: "#cd7f32", tagline: "First touch — make it count." },
+  { div: 2, name: "Math Mage Vex", emoji: "🧙", color: "#94a3b8", tagline: "Numbers are mana. Spend wisely." },
+  { div: 3, name: "Wordsmith Lyra", emoji: "📜", color: "#f59e0b", tagline: "Words are weapons. Sharpen them." },
+  { div: 4, name: "Tactician Rook", emoji: "♟️", color: "#06b6d4", tagline: "One choice changes the match." },
+  { div: 5, name: "Captain Forge", emoji: "🛡️", color: "#3b82f6", tagline: "Move as a squad. Run the play." },
+  { div: 6, name: "Legend Apex", emoji: "👑", color: "#a855f7", tagline: "You write the playbook now." }
+];
+
+const DIVISIONS = [
+  { id: 1, name: "Bronze",   subtitle: "Boot Camp",       color: "#cd7f32", crest: "🥉", coachIdx: 0 },
+  { id: 2, name: "Silver",   subtitle: "Math Mid-lane",   color: "#94a3b8", crest: "🥈", coachIdx: 1 },
+  { id: 3, name: "Gold",     subtitle: "String Tactics",  color: "#f59e0b", crest: "🥇", coachIdx: 2 },
+  { id: 4, name: "Platinum", subtitle: "Decision Making", color: "#06b6d4", crest: "💎", coachIdx: 3 },
+  { id: 5, name: "Diamond",  subtitle: "Squad & Loops",   color: "#3b82f6", crest: "💠", coachIdx: 4 },
+  { id: 6, name: "Mythic",   subtitle: "Power Plays",     color: "#a855f7", crest: "👑", coachIdx: 5 }
+];
+
+const STAGES = [
+  // ============ DIVISION 1 — BRONZE: Boot Camp ============
+  {
+    id: 1, div: 1, emoji: "🥅", title: "Print Speaks",
+    intro: "Coach Striker says: kick it! Make Python say hi.",
+    steps: [
+      { type: 'concept', title: 'Print is your first shot', body: '<code>print()</code> shows things on the screen. Put text inside quotes between the brackets.' },
+      { type: 'code', code: 'print("Hello")\nprint("Code Striker!")' }
+    ],
+    quiz: [
+      { q: 'Which line prints the word HI?', opts: ['print(HI)', 'print("HI")', 'say("HI")', 'show HI'], a: 1 },
+      { q: 'What appears on screen?\nprint("Goal")', opts: ['Goal', '"Goal"', 'print Goal', 'nothing'], a: 0 },
+      { q: 'What goes inside the brackets of print()?', opts: ['nothing ever', 'the thing you want shown', 'a number only', 'a name only'], a: 1 }
+    ]
+  },
+  {
+    id: 2, div: 1, emoji: "⚽", title: "Pass the Ball",
+    intro: "One print, many passes — print accepts more than one thing.",
+    steps: [
+      { type: 'concept', title: 'Commas pass extra things', body: 'Put commas between items inside <code>print()</code>. Python adds a space between each.' },
+      { type: 'code', code: 'print("Score:", 3, "to", 1)\nprint("Striker", "shoots!")' }
+    ],
+    quiz: [
+      { q: 'What prints?\nprint("Hi", "Ken")', opts: ['HiKen', 'Hi Ken', '"Hi Ken"', 'Hi, Ken'], a: 1 },
+      { q: 'What separates items inside print()?', opts: ['a dot', 'a comma', 'a plus', 'a slash'], a: 1 },
+      { q: 'Between each comma item, Python adds a…', opts: ['comma', 'newline', 'space', 'tab'], a: 2 }
+    ]
+  },
+  {
+    id: 3, div: 1, emoji: "📝", title: "Notes on the Pitch",
+    intro: "Comments are private notes. Python ignores them.",
+    steps: [
+      { type: 'concept', title: 'A line starting with # is a comment', body: 'Use <code>#</code> to leave a note for yourself. Python skips the rest of that line.' },
+      { type: 'code', code: '# this line is a note\nprint("This runs")\n# print("This does not")' }
+    ],
+    quiz: [
+      { q: 'What does Python do with a # line?', opts: ['runs it', 'errors', 'ignores it', 'prints it'], a: 2 },
+      { q: 'What shows?\n# print("A")\nprint("B")', opts: ['A', 'B', 'A B', 'nothing'], a: 1 },
+      { q: 'Which symbol starts a comment?', opts: ['/', '//', '#', '--'], a: 2 }
+    ]
+  },
+  {
+    id: 4, div: 1, emoji: "💬", title: "String Kits",
+    intro: "Strings = text. Wear quotes — single or double.",
+    steps: [
+      { type: 'concept', title: 'Strings are text in quotes', body: 'You can use <code>"double"</code> or <code>\'single\'</code> quotes. Just match start and end.' },
+      { type: 'code', code: 'print("hello")\nprint(\'world\')' }
+    ],
+    quiz: [
+      { q: 'Which is a valid string?', opts: ['hello', '"hello"', 'hello"', '#hello'], a: 1 },
+      { q: 'Which pair is a legal string?', opts: ["'cat\"", '"cat\'', "'cat'", '"cat'], a: 2 },
+      { q: 'A "string" in Python means…', opts: ['a number', 'a piece of text', 'True/False', 'a list'], a: 1 }
+    ]
+  },
+  {
+    id: 5, div: 1, emoji: "🔢", title: "Numbers Suit Up",
+    intro: "Whole numbers are int. Decimals are float.",
+    steps: [
+      { type: 'concept', title: 'Two number kits', body: '<b>int</b> = whole numbers like 7 or -3. <b>float</b> = decimals like 1.5 or 0.25.' },
+      { type: 'code', code: 'print(7)\nprint(1.5)\nprint(-3)' }
+    ],
+    quiz: [
+      { q: 'Which value is a float?', opts: ['7', '"7"', '3.14', 'True'], a: 2 },
+      { q: 'Which value is an int?', opts: ['1.0', '12', '"12"', 'False'], a: 1 },
+      { q: 'How is the number negative-three written?', opts: ['neg 3', '-3', '~3', '3-'], a: 1 }
+    ]
+  },
+  {
+    id: 6, div: 1, emoji: "✅", title: "Yes or No",
+    intro: "True or False — the cleanest call in Python.",
+    steps: [
+      { type: 'concept', title: 'Booleans hold one of two values', body: 'A <b>bool</b> is either <code>True</code> or <code>False</code>. Capital T and F. No quotes.' },
+      { type: 'code', code: 'print(True)\nprint(False)' }
+    ],
+    quiz: [
+      { q: 'Which is a real Python boolean?', opts: ['true', '"True"', 'True', 'YES'], a: 2 },
+      { q: 'How many values can a bool have?', opts: ['1', '2', '3', 'many'], a: 1 },
+      { q: 'Which is NOT a valid bool?', opts: ['True', 'False', 'maybe', 'all of the above are valid'], a: 2 }
+    ]
+  },
+  {
+    id: 7, div: 1, emoji: "📦", title: "Variable Lockers",
+    intro: "Save things in lockers. Use them later.",
+    steps: [
+      { type: 'concept', title: 'Use = to assign', body: 'Name on the LEFT, value on the RIGHT. <code>=</code> puts the value into the locker.' },
+      { type: 'code', code: 'score = 7\nname = "Ken"\nprint(name, score)' }
+    ],
+    quiz: [
+      { q: 'How do you save 5 into a variable called goals?', opts: ['5 = goals', 'goals == 5', 'goals = 5', 'save goals 5'], a: 2 },
+      { q: 'After: x = 10  →  print(x) shows…', opts: ['x', '10', '"10"', 'error'], a: 1 },
+      { q: 'In x = 3, which side is the value?', opts: ['left', 'right', 'both', 'neither'], a: 1 }
+    ]
+  },
+  {
+    id: 8, div: 1, emoji: "🏷️", title: "Naming Rules",
+    intro: "Good names = clean code. Follow the rules.",
+    steps: [
+      { type: 'concept', title: 'The rules', body: 'Names use letters, digits, underscores. They CANNOT start with a digit. Use <code>snake_case</code>. Avoid keywords like <code>if</code> or <code>print</code>.' },
+      { type: 'code', code: 'top_score = 99\nplayer_1 = "Ken"\n# 1player = "no"  ← would error' }
+    ],
+    quiz: [
+      { q: 'Which name is allowed?', opts: ['1score', 'top score', 'top_score', 'top-score'], a: 2 },
+      { q: 'Why is 2fast a bad name?', opts: ['too short', 'starts with a digit', 'has a vowel', 'it is fine'], a: 1 },
+      { q: 'Which style is recommended in Python?', opts: ['CamelCase', 'snake_case', 'kebab-case', 'SHOUT_CASE'], a: 1 }
+    ]
+  },
+  {
+    id: 9, div: 1, emoji: "🔍", title: "Type — Strings",
+    intro: "type() tells you what kit a value wears.",
+    steps: [
+      { type: 'concept', title: 'Check with type()', body: 'Pass a value to <code>type()</code> and Python tells you its kind. Strings show as <code>&lt;class \'str\'&gt;</code>.' },
+      { type: 'code', code: 'print(type("hello"))   # str\nprint(type("123"))     # str (still text!)' }
+    ],
+    quiz: [
+      { q: 'What type is "42"?', opts: ['int', 'float', 'str', 'bool'], a: 2 },
+      { q: 'type("hi") shows class…', opts: ['int', 'str', 'bool', 'name'], a: 1 },
+      { q: 'Quotes around a value mean it is a…', opts: ['number', 'string', 'boolean', 'list'], a: 1 }
+    ]
+  },
+  {
+    id: 10, div: 1, emoji: "🥉", title: "Bronze Final",
+    intro: "Coach Striker checkpoint — show all the bronze moves.",
+    steps: [
+      { type: 'concept', title: 'Quick recap', body: '<b>print</b> shows. <b># </b>= comment. <b>str/int/float/bool</b> are types. <code>=</code> assigns. <code>type()</code> checks.' },
+      { type: 'code', code: 'name = "Ken"\nage = 11\nis_ready = True\nprint(type(age))\nprint(type(is_ready))' }
+    ],
+    quiz: [
+      { q: 'What type is 3.14?', opts: ['int', 'float', 'str', 'bool'], a: 1 },
+      { q: 'What type is True?', opts: ['str', 'int', 'bool', 'float'], a: 2 },
+      { q: 'Which name is allowed?', opts: ['if', '3score', 'my_score', 'my score'], a: 2 }
+    ]
+  },
+
+  // ============ DIVISION 2 — SILVER: Math Mid-lane ============
+  {
+    id: 11, div: 2, emoji: "➕", title: "Add and Subtract",
+    intro: "Math Mage Vex: numbers are mana. Cast +, -.",
+    steps: [
+      { type: 'concept', title: 'Plus and minus', body: 'Use <code>+</code> to add, <code>-</code> to subtract. Spaces optional.' },
+      { type: 'code', code: 'print(3 + 4)   # 7\nprint(10 - 6)  # 4' }
+    ],
+    quiz: [
+      { q: 'What does 8 + 5 give?', opts: ['12', '13', '14', '3'], a: 1 },
+      { q: 'What does 20 - 7 give?', opts: ['12', '13', '14', '27'], a: 1 },
+      { q: 'What prints?\nprint(2 + 3 - 1)', opts: ['4', '5', '6', '0'], a: 0 }
+    ]
+  },
+  {
+    id: 12, div: 2, emoji: "✖️", title: "Times and Divide",
+    intro: "Spell up: * multiplies, / divides.",
+    steps: [
+      { type: 'concept', title: 'Star and slash', body: '<code>*</code> multiplies. <code>/</code> divides — even whole numbers come out as float.' },
+      { type: 'code', code: 'print(6 * 7)   # 42\nprint(10 / 2)  # 5.0' }
+    ],
+    quiz: [
+      { q: 'What does 4 * 5 give?', opts: ['9', '20', '25', '4'], a: 1 },
+      { q: 'What does 9 / 3 give?', opts: ['3', '3.0', '"3"', '0'], a: 1 },
+      { q: 'Which symbol multiplies?', opts: ['x', '*', '.', '#'], a: 1 }
+    ]
+  },
+  {
+    id: 13, div: 2, emoji: "📐", title: "Whole Divide",
+    intro: "// chops off the decimal — keeps it tidy.",
+    steps: [
+      { type: 'concept', title: 'Floor division //', body: '<code>//</code> divides and drops the remainder. Result is a whole number.' },
+      { type: 'code', code: 'print(15 / 4)   # 3.75\nprint(15 // 4)  # 3' }
+    ],
+    quiz: [
+      { q: 'What does 10 // 3 give?', opts: ['3', '3.33', '4', '3.0'], a: 0 },
+      { q: 'What does 7 // 2 give?', opts: ['3', '3.5', '4', '2'], a: 0 },
+      { q: '/ vs // — which keeps the decimal?', opts: ['/', '//', 'both', 'neither'], a: 0 }
+    ]
+  },
+  {
+    id: 14, div: 2, emoji: "🔄", title: "The Remainder",
+    intro: "% — what is left over after dividing.",
+    steps: [
+      { type: 'concept', title: 'Modulo %', body: '<code>%</code> gives the leftover. Great for "is it even?" — even numbers % 2 == 0.' },
+      { type: 'code', code: 'print(10 % 3)   # 1\nprint(8 % 2)    # 0' }
+    ],
+    quiz: [
+      { q: 'What does 13 % 5 give?', opts: ['2', '3', '5', '8'], a: 1 },
+      { q: 'What does 9 % 3 give?', opts: ['0', '1', '3', '9'], a: 0 },
+      { q: 'If x % 2 == 0, then x is…', opts: ['odd', 'even', 'negative', 'a string'], a: 1 }
+    ]
+  },
+  {
+    id: 15, div: 2, emoji: "💥", title: "Power Up",
+    intro: "** raises to a power. Big numbers fast.",
+    steps: [
+      { type: 'concept', title: 'Exponent **', body: '<code>a ** b</code> means a to the power of b. <code>2 ** 3</code> = 2*2*2 = 8.' },
+      { type: 'code', code: 'print(2 ** 3)   # 8\nprint(5 ** 2)   # 25' }
+    ],
+    quiz: [
+      { q: 'What does 3 ** 2 give?', opts: ['5', '6', '9', '32'], a: 2 },
+      { q: 'What does 2 ** 4 give?', opts: ['8', '16', '6', '24'], a: 1 },
+      { q: 'a ** b means…', opts: ['a times b', 'a divided by b', 'a to the power of b', 'a plus b'], a: 2 }
+    ]
+  },
+  {
+    id: 16, div: 2, emoji: "🧮", title: "Order of Spells",
+    intro: "BODMAS rules. Brackets first, like school.",
+    steps: [
+      { type: 'concept', title: 'Order of operations', body: 'Order: ( ), then **, then * / // %, then + -. Use <code>( )</code> to force the order you want.' },
+      { type: 'code', code: 'print(2 + 3 * 4)     # 14\nprint((2 + 3) * 4)   # 20' }
+    ],
+    quiz: [
+      { q: 'What does 2 + 3 * 4 give?', opts: ['14', '20', '24', '9'], a: 0 },
+      { q: 'What does (2 + 3) * 4 give?', opts: ['14', '20', '11', '24'], a: 1 },
+      { q: 'Which runs first in 4 + 2 ** 3?', opts: ['+', '**', 'left to right always', '4'], a: 1 }
+    ]
+  },
+  {
+    id: 17, div: 2, emoji: "🎯", title: "Quick Combos",
+    intro: "+= and friends — change a variable in one shot.",
+    steps: [
+      { type: 'concept', title: 'Compound assignment', body: '<code>x += 3</code> means <code>x = x + 3</code>. Same idea for <code>-=, *=, /=</code>.' },
+      { type: 'code', code: 'score = 10\nscore += 5      # 15\nscore *= 2      # 30\nprint(score)' }
+    ],
+    quiz: [
+      { q: 'After x = 4; x += 2 → x is…', opts: ['2', '4', '6', '8'], a: 2 },
+      { q: 'x -= 3 means…', opts: ['x = x - 3', 'x = x + 3', 'x = -3', 'x = 3 - x'], a: 0 },
+      { q: 'After y = 5; y *= 4 → y is…', opts: ['9', '20', '5', '4'], a: 1 }
+    ]
+  },
+  {
+    id: 18, div: 2, emoji: "🛠️", title: "Built-in Math",
+    intro: "Free spells: abs, round, min, max.",
+    steps: [
+      { type: 'concept', title: 'Handy helpers', body: '<code>abs(-3)</code> = 3. <code>round(2.7)</code> = 3. <code>min(1,9,4)</code> = 1. <code>max(1,9,4)</code> = 9.' },
+      { type: 'code', code: 'print(abs(-7))         # 7\nprint(round(3.6))      # 4\nprint(min(2, 8, 5))    # 2\nprint(max(2, 8, 5))    # 8' }
+    ],
+    quiz: [
+      { q: 'What does abs(-10) give?', opts: ['-10', '10', '0', 'error'], a: 1 },
+      { q: 'What does round(4.4) give?', opts: ['4', '5', '4.0', '4.4'], a: 0 },
+      { q: 'What does max(3, 9, 1) give?', opts: ['1', '3', '9', '13'], a: 2 }
+    ]
+  },
+  {
+    id: 19, div: 2, emoji: "⌨️", title: "Hear the Crowd",
+    intro: "input() reads what the user types. Always text.",
+    steps: [
+      { type: 'concept', title: 'Reading input', body: '<code>input("prompt: ")</code> waits for the user, then returns their text — always a <b>str</b>.' },
+      { type: 'code', code: 'name = input("Your name: ")\nprint("Hi", name)' }
+    ],
+    quiz: [
+      { q: 'What type does input() return?', opts: ['int', 'float', 'str', 'bool'], a: 2 },
+      { q: 'What is in the brackets of input()?', opts: ['the answer', 'the prompt to show', 'a number', 'nothing ever'], a: 1 },
+      { q: 'After name = input() and the user types Ken, name is…', opts: ['Ken', '"Ken"', 'a number', 'empty'], a: 0 }
+    ]
+  },
+  {
+    id: 20, div: 2, emoji: "🥈", title: "Silver Final",
+    intro: "Convert text to numbers — then do real math.",
+    steps: [
+      { type: 'concept', title: 'int() converts text', body: 'Wrap input in <code>int()</code> when you need a number. Same for <code>float()</code>.' },
+      { type: 'code', code: 'age_text = input("Age: ")\nage = int(age_text)\nprint("Next year:", age + 1)' }
+    ],
+    quiz: [
+      { q: 'What does int("7") + 3 give?', opts: ['"73"', '10', '"10"', 'error'], a: 1 },
+      { q: 'Why use int(input(...))?', opts: ['to make it shorter', 'because input gives text', 'to round it', 'no reason'], a: 1 },
+      { q: 'What does 100 % 6 give?', opts: ['4', '6', '16', '0'], a: 0 }
+    ]
+  },
+
+  // ============ DIVISION 3 — GOLD: String Tactics ============
+  {
+    id: 21, div: 3, emoji: "🔗", title: "Glue with Plus",
+    intro: "Wordsmith Lyra: stick two strings together with +.",
+    steps: [
+      { type: 'concept', title: 'String concatenation', body: '<code>+</code> joins two strings. You must add a space yourself.' },
+      { type: 'code', code: 'first = "Code"\nlast = "Striker"\nprint(first + " " + last)' }
+    ],
+    quiz: [
+      { q: 'What does "ab" + "cd" give?', opts: ['"abcd"', '"ab cd"', '"ab+cd"', 'error'], a: 0 },
+      { q: 'What does "Hi" + " " + "Ken" give?', opts: ['"HiKen"', '"Hi Ken"', '"Hi+Ken"', '"Hi  Ken"'], a: 1 },
+      { q: 'Joining strings is also called…', opts: ['adding', 'concatenation', 'splitting', 'slicing'], a: 1 }
+    ]
+  },
+  {
+    id: 22, div: 3, emoji: "🔁", title: "Repeat Spell",
+    intro: "* with a string repeats it. Cheer chant!",
+    steps: [
+      { type: 'concept', title: 'String repeat', body: '<code>"ha" * 3</code> gives <code>"hahaha"</code>. Number on the right.' },
+      { type: 'code', code: 'print("go " * 3)   # go go go \nprint("-" * 10)    # ----------' }
+    ],
+    quiz: [
+      { q: 'What does "ab" * 3 give?', opts: ['"ab3"', '"ababab"', '"abababab"', 'error'], a: 1 },
+      { q: 'What does "x" * 5 give?', opts: ['"x5"', '"xxxxx"', '"5x"', '"xxxxxx"'], a: 1 },
+      { q: 'Which is valid?', opts: ['"hi" * "3"', '3 * "hi"', '"hi" + 3', '"hi" - 3'], a: 1 }
+    ]
+  },
+  {
+    id: 23, div: 3, emoji: "✨", title: "F-string Magic",
+    intro: "Drop variables right into text. Cleanest spell.",
+    steps: [
+      { type: 'concept', title: 'f"...{var}..."', body: 'Put <code>f</code> before the quote. Wrap variables in <code>{ }</code> inside the string.' },
+      { type: 'code', code: 'name = "Ken"\nscore = 7\nprint(f"{name} scored {score}!")' }
+    ],
+    quiz: [
+      { q: 'name="Sam" → f"Hi {name}" gives…', opts: ['"Hi name"', '"Hi Sam"', '"Hi {Sam}"', '"Hi {name}"'], a: 1 },
+      { q: 'What letter goes before the quote for an f-string?', opts: ['s', 'p', 'f', 'i'], a: 2 },
+      { q: 'Inside an f-string, variables go inside…', opts: ['( )', '[ ]', '{ }', '< >'], a: 2 }
+    ]
+  },
+  {
+    id: 24, div: 3, emoji: "📏", title: "Measure It",
+    intro: "len() counts characters in a string.",
+    steps: [
+      { type: 'concept', title: 'Length of a string', body: '<code>len(s)</code> returns how many characters are in <code>s</code> — spaces count too.' },
+      { type: 'code', code: 'print(len("hello"))   # 5\nprint(len("hi ken")) # 6' }
+    ],
+    quiz: [
+      { q: 'What does len("python") give?', opts: ['5', '6', '7', '"python"'], a: 1 },
+      { q: 'What does len("") give?', opts: ['0', '1', 'error', 'None'], a: 0 },
+      { q: 'What does len("ab cd") give?', opts: ['4', '5', '6', '2'], a: 1 }
+    ]
+  },
+  {
+    id: 25, div: 3, emoji: "🔠", title: "Shout / Whisper",
+    intro: ".upper() yells. .lower() whispers.",
+    steps: [
+      { type: 'concept', title: 'Case methods', body: '<code>s.upper()</code> returns ALL CAPS. <code>s.lower()</code> returns all small. The original string is unchanged.' },
+      { type: 'code', code: 'print("hi".upper())   # HI\nprint("LOUD".lower()) # loud' }
+    ],
+    quiz: [
+      { q: 'What does "abc".upper() give?', opts: ['"abc"', '"ABC"', '"Abc"', '"CBA"'], a: 1 },
+      { q: 'What does "GO".lower() give?', opts: ['"GO"', '"go"', '"Go"', 'error'], a: 1 },
+      { q: 'Does "hi".upper() change "hi"?', opts: ['yes', 'no, it returns a new string', 'sometimes', 'only if saved'], a: 1 }
+    ]
+  },
+  {
+    id: 26, div: 3, emoji: "🔄", title: "Swap Words",
+    intro: ".replace(old, new) — find and switch.",
+    steps: [
+      { type: 'concept', title: 'Replace pieces', body: '<code>s.replace("a", "b")</code> returns a new string with every "a" turned into "b".' },
+      { type: 'code', code: 'msg = "I like cats"\nprint(msg.replace("cats", "dogs"))' }
+    ],
+    quiz: [
+      { q: '"hello".replace("l", "L") gives…', opts: ['"hello"', '"heLLo"', '"hLLo"', 'error'], a: 1 },
+      { q: '"abc".replace("z", "x") gives…', opts: ['"abc"', '"xbc"', '"abx"', 'error'], a: 0 },
+      { q: 'replace returns a new string, so the original is…', opts: ['changed', 'unchanged', 'deleted', 'reversed'], a: 1 }
+    ]
+  },
+  {
+    id: 27, div: 3, emoji: "✂️", title: "Split the Squad",
+    intro: ".split(sep) breaks a string into a list.",
+    steps: [
+      { type: 'concept', title: 'Splitting strings', body: '<code>"a,b,c".split(",")</code> gives <code>["a","b","c"]</code>. Default split is on spaces.' },
+      { type: 'code', code: 'print("a,b,c".split(","))   # [\'a\', \'b\', \'c\']\nprint("hi there".split())   # [\'hi\', \'there\']' }
+    ],
+    quiz: [
+      { q: '"1-2-3".split("-") gives…', opts: ['"1 2 3"', '["1","2","3"]', '[1,2,3]', '"1-2-3"'], a: 1 },
+      { q: '.split() with no argument splits on…', opts: ['commas', 'spaces', 'dots', 'nothing'], a: 1 },
+      { q: '.split returns a…', opts: ['string', 'number', 'list', 'bool'], a: 2 }
+    ]
+  },
+  {
+    id: 28, div: 3, emoji: "🧹", title: "Clean Edges",
+    intro: ".strip() cleans whitespace from both ends.",
+    steps: [
+      { type: 'concept', title: 'Trim spaces', body: '<code>s.strip()</code> removes spaces, tabs, and newlines from the start and end. Middle spaces stay.' },
+      { type: 'code', code: 'print("  hi  ".strip())   # "hi"\nprint(" go now ".strip()) # "go now"' }
+    ],
+    quiz: [
+      { q: '"  hi  ".strip() gives…', opts: ['"  hi  "', '"hi  "', '"hi"', '"  hi"'], a: 2 },
+      { q: 'Does strip remove spaces in the MIDDLE?', opts: ['yes', 'no', 'sometimes', 'only tabs'], a: 1 },
+      { q: 'What is len("  hi  ".strip())?', opts: ['2', '4', '6', '5'], a: 0 }
+    ]
+  },
+  {
+    id: 29, div: 3, emoji: "🎯", title: "Pick a Letter",
+    intro: "s[0] grabs the first letter. s[-1] grabs the last.",
+    steps: [
+      { type: 'concept', title: 'Indexing', body: 'Index 0 is FIRST. Negative indices count from the end: <code>-1</code> is last.' },
+      { type: 'code', code: 's = "code"\nprint(s[0])    # c\nprint(s[-1])   # e' }
+    ],
+    quiz: [
+      { q: 's = "ball" → s[0] is…', opts: ['"b"', '"a"', '"l"', '"ball"'], a: 0 },
+      { q: 's = "ball" → s[-1] is…', opts: ['"b"', '"a"', '"l"', '""'], a: 2 },
+      { q: 'In Python, the first index is…', opts: ['1', '0', '-1', '"first"'], a: 1 }
+    ]
+  },
+  {
+    id: 30, div: 3, emoji: "🥇", title: "Gold Final",
+    intro: "Slice s[a:b] grabs a chunk. Endpoint not included.",
+    steps: [
+      { type: 'concept', title: 'Slicing', body: '<code>s[1:4]</code> = chars at index 1, 2, 3. <code>s[:3]</code> = first 3. <code>s[2:]</code> = from index 2 to end.' },
+      { type: 'code', code: 's = "striker"\nprint(s[0:3])   # "str"\nprint(s[:4])    # "stri"\nprint(s[3:])    # "iker"' }
+    ],
+    quiz: [
+      { q: 's = "python" → s[0:3] is…', opts: ['"pyt"', '"pyth"', '"yth"', '"py"'], a: 0 },
+      { q: 's = "python" → s[:2] is…', opts: ['"py"', '"pyt"', '"on"', '"p"'], a: 0 },
+      { q: 's = "python" → s[2:] is…', opts: ['"py"', '"thon"', '"yth"', '"on"'], a: 1 }
+    ]
+  },
+
+  // ============ DIVISION 4 — PLATINUM: Decision Making ============
+  {
+    id: 31, div: 4, emoji: "⚖️", title: "Equal or Not",
+    intro: "Tactician Rook: == checks equal. != checks not equal.",
+    steps: [
+      { type: 'concept', title: 'Comparison ==, !=', body: '<code>==</code> asks "are they equal?" <code>!=</code> asks "are they different?" Answer is True or False.' },
+      { type: 'code', code: 'print(3 == 3)    # True\nprint(3 == 4)    # False\nprint(3 != 4)    # True' }
+    ],
+    quiz: [
+      { q: 'What does 5 == 5 give?', opts: ['5', 'True', 'False', '"="'], a: 1 },
+      { q: 'What does 5 != 5 give?', opts: ['True', 'False', '0', 'error'], a: 1 },
+      { q: 'Which means "not equal"?', opts: ['=', '==', '!=', '<>'], a: 2 }
+    ]
+  },
+  {
+    id: 32, div: 4, emoji: "📊", title: "Less or Greater",
+    intro: "<, >, <=, >= compare sizes.",
+    steps: [
+      { type: 'concept', title: 'Size comparisons', body: '<code>&lt;</code> less, <code>&gt;</code> greater, <code>&lt;=</code> less or equal, <code>&gt;=</code> greater or equal.' },
+      { type: 'code', code: 'print(3 < 5)     # True\nprint(7 >= 7)    # True\nprint(2 > 9)     # False' }
+    ],
+    quiz: [
+      { q: 'What does 4 < 9 give?', opts: ['True', 'False', '4', '9'], a: 0 },
+      { q: 'What does 7 >= 7 give?', opts: ['True', 'False', '0', 'error'], a: 0 },
+      { q: 'What does 10 > 11 give?', opts: ['True', 'False', '1', '-1'], a: 1 }
+    ]
+  },
+  {
+    id: 33, div: 4, emoji: "🔀", title: "Simple If",
+    intro: "Run code only when a test is True.",
+    steps: [
+      { type: 'concept', title: 'The if statement', body: '<code>if test:</code> followed by indented code. Code runs only when the test is True.' },
+      { type: 'code', code: 'score = 10\nif score > 5:\n    print("Nice!")' }
+    ],
+    quiz: [
+      { q: 'What runs?\nx = 8\nif x > 5:\n    print("Y")', opts: ['Y', 'nothing', '8', 'error'], a: 0 },
+      { q: 'What ends an if line?', opts: ['; ', ': ', '. ', ','], a: 1 },
+      { q: 'Code inside an if must be…', opts: ['indented', 'in braces', 'in quotes', 'on one line'], a: 0 }
+    ]
+  },
+  {
+    id: 34, div: 4, emoji: "🔂", title: "If / Else",
+    intro: "Else runs when the if-test is False.",
+    steps: [
+      { type: 'concept', title: 'Two paths', body: 'Use <code>else:</code> after <code>if</code>. Exactly one branch runs.' },
+      { type: 'code', code: 'age = 9\nif age >= 13:\n    print("teen")\nelse:\n    print("kid")' }
+    ],
+    quiz: [
+      { q: 'else runs when the if-test is…', opts: ['True', 'False', 'zero', 'a string'], a: 1 },
+      { q: 'In an if/else, how many branches run?', opts: ['0', '1', '2', 'all of them'], a: 1 },
+      { q: 'Which keyword is the OTHER path?', opts: ['otherwise', 'elif', 'else', 'end'], a: 2 }
+    ]
+  },
+  {
+    id: 35, div: 4, emoji: "🪜", title: "Elif Chain",
+    intro: "elif = else-if. Stack many checks in order.",
+    steps: [
+      { type: 'concept', title: 'Chain decisions', body: 'Python checks each <code>if</code>/<code>elif</code> top-down and runs the first True branch. Then it stops.' },
+      { type: 'code', code: 'score = 78\nif score >= 90:\n    print("A")\nelif score >= 70:\n    print("B")\nelse:\n    print("Try again")' }
+    ],
+    quiz: [
+      { q: 'What prints?\nx = 50\nif x > 80:\n    print("A")\nelif x > 30:\n    print("B")\nelse:\n    print("C")', opts: ['A', 'B', 'C', 'A B C'], a: 1 },
+      { q: 'How many elif branches run if many are True?', opts: ['only the first True one', 'all True ones', 'last True one', 'none'], a: 0 },
+      { q: 'elif means…', opts: ['end if', 'else if', 'elite', 'every if'], a: 1 }
+    ]
+  },
+  {
+    id: 36, div: 4, emoji: "🔗", title: "And / Or / Not",
+    intro: "Combine tests. Stack the rules.",
+    steps: [
+      { type: 'concept', title: 'Logic words', body: '<code>and</code> = both must be True. <code>or</code> = at least one True. <code>not</code> = flip True/False.' },
+      { type: 'code', code: 'print(True and False)   # False\nprint(True or False)    # True\nprint(not True)         # False' }
+    ],
+    quiz: [
+      { q: 'True and False is…', opts: ['True', 'False', 'error', 'None'], a: 1 },
+      { q: 'False or True is…', opts: ['True', 'False', '0', '1'], a: 0 },
+      { q: 'not False is…', opts: ['False', 'True', 'None', 'error'], a: 1 }
+    ]
+  },
+  {
+    id: 37, div: 4, emoji: "🪆", title: "Nested If",
+    intro: "An if inside an if. One check after another.",
+    steps: [
+      { type: 'concept', title: 'Indent inside indent', body: 'You can put an <code>if</code> inside another <code>if</code>. Indent more for the inner block.' },
+      { type: 'code', code: 'age = 12\nhas_ticket = True\nif age >= 10:\n    if has_ticket:\n        print("Enter")' }
+    ],
+    quiz: [
+      { q: 'In nested if, the inner block needs…', opts: ['less indent', 'same indent', 'more indent', 'no indent'], a: 2 },
+      { q: 'What prints?\nx = 5\nif x > 0:\n    if x < 10:\n        print("ok")', opts: ['ok', 'nothing', '5', 'error'], a: 0 },
+      { q: 'Two checks where BOTH must pass — easier with…', opts: ['or', 'and / nested if', 'not', 'else'], a: 1 }
+    ]
+  },
+  {
+    id: 38, div: 4, emoji: "👻", title: "Truthy / Falsy",
+    intro: "Some values count as False. Know the list.",
+    steps: [
+      { type: 'concept', title: 'Falsy values', body: 'These count as False: <code>0</code>, <code>0.0</code>, <code>""</code> (empty string), <code>[]</code> (empty list), <code>None</code>, <code>False</code>. Almost everything else is truthy.' },
+      { type: 'code', code: 'if "":\n    print("yes")\nelse:\n    print("empty is falsy")' }
+    ],
+    quiz: [
+      { q: 'Which value is FALSY?', opts: ['"hi"', '1', '0', '"0"'], a: 2 },
+      { q: 'Which value is FALSY?', opts: ['" "', '""', '"x"', '5'], a: 1 },
+      { q: 'Which is TRUTHY?', opts: ['0', '""', '[]', '"hi"'], a: 3 }
+    ]
+  },
+  {
+    id: 39, div: 4, emoji: "🔄", title: "bool() Convert",
+    intro: "Force a value into True or False.",
+    steps: [
+      { type: 'concept', title: 'bool() conversion', body: '<code>bool(x)</code> turns any value into True or False using the truthy/falsy rules.' },
+      { type: 'code', code: 'print(bool(0))      # False\nprint(bool(7))      # True\nprint(bool(""))     # False\nprint(bool("hi"))   # True' }
+    ],
+    quiz: [
+      { q: 'bool(0) is…', opts: ['True', 'False', '0', 'error'], a: 1 },
+      { q: 'bool("") is…', opts: ['True', 'False', '""', 'None'], a: 1 },
+      { q: 'bool("hi") is…', opts: ['True', 'False', '"hi"', 'error'], a: 0 }
+    ]
+  },
+  {
+    id: 40, div: 4, emoji: "💎", title: "Platinum Final",
+    intro: "Mini-game: guess the score. Combine input + if/elif/else.",
+    steps: [
+      { type: 'concept', title: 'Score guesser', body: 'Read a guess, compare to a secret, give a hint. Use <code>int(input())</code> + <code>if/elif/else</code>.' },
+      { type: 'code', code: 'secret = 7\nguess = int(input("Guess: "))\nif guess == secret:\n    print("Goal!")\nelif guess < secret:\n    print("Too low")\nelse:\n    print("Too high")' }
+    ],
+    quiz: [
+      { q: 'Why use int(input(...))?', opts: ['input is too short', 'input gives text not a number', 'input rounds it', 'input returns a list'], a: 1 },
+      { q: 'How many branches run in if/elif/else?', opts: ['always all', 'always 2', 'exactly 1', 'sometimes 0'], a: 2 },
+      { q: 'Which test passes when guess and secret match?', opts: ['guess = secret', 'guess == secret', 'guess != secret', 'guess <= secret'], a: 1 }
+    ]
+  },
+
+  // ============ DIVISION 5 — DIAMOND: Squad & Loops ============
+  {
+    id: 41, div: 5, emoji: "📋", title: "Squad List",
+    intro: "Captain Forge: lists hold a whole squad in one box.",
+    steps: [
+      { type: 'concept', title: 'Make a list', body: 'Use square brackets and commas: <code>[\"a\", \"b\", \"c\"]</code>. Items can be any type.' },
+      { type: 'code', code: 'team = ["Ken", "Ali", "Sam"]\nprint(team)' }
+    ],
+    quiz: [
+      { q: 'Which makes a list?', opts: ['(1, 2, 3)', '{1, 2, 3}', '[1, 2, 3]', '<1, 2, 3>'], a: 2 },
+      { q: 'A list keeps items in…', opts: ['random order', 'the order you put them', 'alphabet order', 'no order'], a: 1 },
+      { q: 'len([10, 20, 30]) is…', opts: ['1', '2', '3', '60'], a: 2 }
+    ]
+  },
+  {
+    id: 42, div: 5, emoji: "👉", title: "Pick a Player",
+    intro: "Index a list just like a string. 0 is first.",
+    steps: [
+      { type: 'concept', title: 'List indexing', body: '<code>a[0]</code> first item. <code>a[-1]</code> last item. Out-of-range = error.' },
+      { type: 'code', code: 'team = ["Ken", "Ali", "Sam"]\nprint(team[0])    # Ken\nprint(team[-1])   # Sam' }
+    ],
+    quiz: [
+      { q: 'a = [10, 20, 30] → a[1] is…', opts: ['10', '20', '30', '1'], a: 1 },
+      { q: 'a = [10, 20, 30] → a[-1] is…', opts: ['10', '20', '30', '-1'], a: 2 },
+      { q: 'In Python, the first list index is…', opts: ['1', '0', '-1', 'first'], a: 1 }
+    ]
+  },
+  {
+    id: 43, div: 5, emoji: "➕", title: "Sub In",
+    intro: ".append(x) puts a new player at the end.",
+    steps: [
+      { type: 'concept', title: 'Appending', body: '<code>list.append(x)</code> adds <code>x</code> to the end. The list itself changes.' },
+      { type: 'code', code: 'team = ["Ken", "Ali"]\nteam.append("Sam")\nprint(team)' }
+    ],
+    quiz: [
+      { q: 'Which method adds to the END?', opts: ['.add()', '.push()', '.append()', '.insert()'], a: 2 },
+      { q: 'After a = [1,2]; a.append(3) → a is…', opts: ['[1,2]', '[1,2,3]', '[3,1,2]', '3'], a: 1 },
+      { q: 'append returns…', opts: ['the new list', 'the added item', 'None', 'an error'], a: 2 }
+    ]
+  },
+  {
+    id: 44, div: 5, emoji: "➖", title: "Sub Out",
+    intro: ".remove(x) and del a[i] take a player off.",
+    steps: [
+      { type: 'concept', title: 'Two ways to remove', body: '<code>list.remove(value)</code> removes the FIRST match. <code>del list[i]</code> removes by INDEX.' },
+      { type: 'code', code: 'team = ["Ken", "Ali", "Sam"]\nteam.remove("Ali")   # removes Ali\ndel team[0]          # removes Ken\nprint(team)          # ["Sam"]' }
+    ],
+    quiz: [
+      { q: 'a = [1,2,3]; a.remove(2) → a is…', opts: ['[1,3]', '[2,3]', '[1,2]', '[1,2,3]'], a: 0 },
+      { q: 'del a[0] removes…', opts: ['the value 0', 'the first item', 'the last item', 'nothing'], a: 1 },
+      { q: 'remove takes a…', opts: ['index', 'value', 'function', 'string only'], a: 1 }
+    ]
+  },
+  {
+    id: 45, div: 5, emoji: "📐", title: "Length and Slice",
+    intro: "len() counts. Slices grab a chunk.",
+    steps: [
+      { type: 'concept', title: 'Slicing lists', body: 'Same as strings. <code>a[1:3]</code> grabs items at index 1 and 2. <code>len(a)</code> counts items.' },
+      { type: 'code', code: 'a = [10, 20, 30, 40]\nprint(len(a))      # 4\nprint(a[1:3])      # [20, 30]\nprint(a[:2])       # [10, 20]' }
+    ],
+    quiz: [
+      { q: 'a = [1,2,3,4] → len(a) is…', opts: ['3', '4', '5', '10'], a: 1 },
+      { q: 'a = [1,2,3,4] → a[1:3] is…', opts: ['[1,2]', '[2,3]', '[2,3,4]', '[1,2,3]'], a: 1 },
+      { q: 'a = [1,2,3,4] → a[:2] is…', opts: ['[1,2]', '[1,2,3]', '[2,3]', '[3,4]'], a: 0 }
+    ]
+  },
+  {
+    id: 46, div: 5, emoji: "🏃", title: "For Each",
+    intro: "for x in list: visits every item.",
+    steps: [
+      { type: 'concept', title: 'For-each loop', body: '<code>for item in list:</code> grabs items one at a time. Body is indented.' },
+      { type: 'code', code: 'team = ["Ken", "Ali", "Sam"]\nfor name in team:\n    print(name)' }
+    ],
+    quiz: [
+      { q: 'How many lines print?\nfor x in [10,20,30]:\n    print(x)', opts: ['1', '2', '3', '0'], a: 2 },
+      { q: 'In `for x in items:`, x holds…', opts: ['the index', 'the current item', 'the list', 'nothing'], a: 1 },
+      { q: 'After the loop runs, items is…', opts: ['empty', 'unchanged', 'reversed', 'None'], a: 1 }
+    ]
+  },
+  {
+    id: 47, div: 5, emoji: "🔢", title: "Range Drill",
+    intro: "for i in range(n) loops n times.",
+    steps: [
+      { type: 'concept', title: 'range(n)', body: '<code>range(5)</code> gives 0, 1, 2, 3, 4 — five numbers, NOT including 5.' },
+      { type: 'code', code: 'for i in range(3):\n    print("Drill", i)\n# prints i = 0, 1, 2' }
+    ],
+    quiz: [
+      { q: 'range(4) gives which numbers?', opts: ['1,2,3,4', '0,1,2,3', '0,1,2,3,4', '4 only'], a: 1 },
+      { q: 'How many times runs?\nfor i in range(5):\n    print("hi")', opts: ['4', '5', '6', '0'], a: 1 },
+      { q: 'Does range(3) include 3?', opts: ['yes', 'no', 'sometimes', 'only once'], a: 1 }
+    ]
+  },
+  {
+    id: 48, div: 5, emoji: "♾️", title: "While Loop",
+    intro: "while test: keeps going as long as it is True.",
+    steps: [
+      { type: 'concept', title: 'Loop while True', body: 'Use <code>while</code> when you do not know how many times. ALWAYS change something inside or the loop never stops.' },
+      { type: 'code', code: 'count = 0\nwhile count < 3:\n    print(count)\n    count += 1' }
+    ],
+    quiz: [
+      { q: 'A while loop runs while the test is…', opts: ['True', 'False', 'zero', 'a string'], a: 0 },
+      { q: 'How many lines print?\nn = 0\nwhile n < 4:\n    print(n)\n    n += 1', opts: ['3', '4', '5', 'forever'], a: 1 },
+      { q: 'Forgetting to change the variable inside while = …', opts: ['error', 'warning', 'infinite loop', 'no problem'], a: 2 }
+    ]
+  },
+  {
+    id: 49, div: 5, emoji: "🛑", title: "Break / Continue",
+    intro: "break stops the loop. continue skips to next.",
+    steps: [
+      { type: 'concept', title: 'Two loop controls', body: '<code>break</code> exits the loop right away. <code>continue</code> jumps to the next iteration.' },
+      { type: 'code', code: 'for i in range(5):\n    if i == 3:\n        break\n    print(i)\n# prints 0, 1, 2' }
+    ],
+    quiz: [
+      { q: 'break does what?', opts: ['skips one iteration', 'exits the loop', 'restarts the loop', 'errors out'], a: 1 },
+      { q: 'continue does what?', opts: ['exits the loop', 'skips to next iteration', 'restarts at 0', 'prints "continue"'], a: 1 },
+      { q: 'Output?\nfor i in range(4):\n    if i == 2: continue\n    print(i)', opts: ['0 1 2 3', '0 1 3', '0 1', '2'], a: 1 }
+    ]
+  },
+  {
+    id: 50, div: 5, emoji: "💠", title: "Diamond Final",
+    intro: "Nested loops — a loop inside a loop. 2D drill.",
+    steps: [
+      { type: 'concept', title: 'Loop in a loop', body: 'For each outer step, the inner loop runs fully. Indent the inner loop one more level.' },
+      { type: 'code', code: 'for r in range(2):\n    for c in range(3):\n        print(r, c)' }
+    ],
+    quiz: [
+      { q: 'How many lines print?\nfor i in range(3):\n    for j in range(2):\n        print(i, j)', opts: ['3', '5', '6', '9'], a: 2 },
+      { q: 'Inner loop must be indented…', opts: ['less', 'the same', 'more', 'never'], a: 2 },
+      { q: 'Outer i = 0; inner j goes 0,1. Then i becomes…', opts: ['0', '1', '2', 'done'], a: 1 }
+    ]
+  },
+
+  // ============ DIVISION 6 — MYTHIC: Power Plays ============
+  {
+    id: 51, div: 6, emoji: "🛠️", title: "Define a Move",
+    intro: "Legend Apex: name a play with def. Reuse it forever.",
+    steps: [
+      { type: 'concept', title: 'def keyword', body: '<code>def name():</code> defines a function. Body is indented. Call it later with <code>name()</code>.' },
+      { type: 'code', code: 'def cheer():\n    print("Go go!")\n\ncheer()\ncheer()' }
+    ],
+    quiz: [
+      { q: 'Which keyword defines a function?', opts: ['function', 'def', 'fun', 'fn'], a: 1 },
+      { q: 'After def cheer(): … how do you run it?', opts: ['cheer', 'cheer()', 'run cheer', 'def cheer'], a: 1 },
+      { q: 'A function body must be…', opts: ['in quotes', 'indented', 'one line', 'in braces'], a: 1 }
+    ]
+  },
+  {
+    id: 52, div: 6, emoji: "📥", title: "Take an Input",
+    intro: "Parameters are inputs to your function.",
+    steps: [
+      { type: 'concept', title: 'One parameter', body: 'Names in the brackets are <b>parameters</b>. Values you pass in are <b>arguments</b>.' },
+      { type: 'code', code: 'def greet(name):\n    print("Hi", name)\n\ngreet("Ken")\ngreet("Ali")' }
+    ],
+    quiz: [
+      { q: 'In def greet(name): the word "name" is a…', opts: ['argument', 'parameter', 'string', 'return value'], a: 1 },
+      { q: 'How do you call greet with the value "Sam"?', opts: ['greet Sam', 'greet("Sam")', 'call greet Sam', 'greet:Sam'], a: 1 },
+      { q: 'Output?\ndef shout(x):\n    print(x)\nshout("Hi")', opts: ['x', 'Hi', '"Hi"', 'nothing'], a: 1 }
+    ]
+  },
+  {
+    id: 53, div: 6, emoji: "📤", title: "Return the Ball",
+    intro: "return sends a value back to the caller.",
+    steps: [
+      { type: 'concept', title: 'return', body: '<code>return value</code> ends the function and gives back a value you can save in a variable.' },
+      { type: 'code', code: 'def double(x):\n    return x * 2\n\nresult = double(5)\nprint(result)   # 10' }
+    ],
+    quiz: [
+      { q: 'What does return do?', opts: ['prints a value', 'sends a value back', 'stops the program', 'creates a list'], a: 1 },
+      { q: 'def f(x): return x + 1 → f(4) is…', opts: ['4', '5', '"5"', 'None'], a: 1 },
+      { q: 'A function with no return gives back…', opts: ['0', '""', 'None', 'an error'], a: 2 }
+    ]
+  },
+  {
+    id: 54, div: 6, emoji: "⚙️", title: "Default Args",
+    intro: "Set a default value — caller can skip it.",
+    steps: [
+      { type: 'concept', title: 'Default values', body: 'In <code>def f(x=10)</code>, if no value is passed, <code>x</code> becomes 10.' },
+      { type: 'code', code: 'def add(a, b=10):\n    return a + b\n\nprint(add(3, 4))   # 7\nprint(add(5))      # 15' }
+    ],
+    quiz: [
+      { q: 'def f(x=5): return x → f() is…', opts: ['0', '5', 'None', 'error'], a: 1 },
+      { q: 'def f(x=5): return x → f(2) is…', opts: ['5', '2', '7', '52'], a: 1 },
+      { q: 'A default arg lets you…', opts: ['change types', 'skip that argument', 'rename a function', 'return early'], a: 1 }
+    ]
+  },
+  {
+    id: 55, div: 6, emoji: "🎚️", title: "Many Inputs",
+    intro: "Functions can take multiple parameters in order.",
+    steps: [
+      { type: 'concept', title: 'Multiple parameters', body: 'List each parameter with a comma: <code>def add(a, b)</code>. Call with the same number of arguments.' },
+      { type: 'code', code: 'def total(a, b, c):\n    return a + b + c\n\nprint(total(1, 2, 3))   # 6' }
+    ],
+    quiz: [
+      { q: 'def add(a, b): return a + b → add(3, 4) is…', opts: ['7', '34', '"7"', 'error'], a: 0 },
+      { q: 'How many arguments here?\ndef f(a, b, c): ...', opts: ['1', '2', '3', '0'], a: 2 },
+      { q: 'In add(2, 5), which value is a?', opts: ['2', '5', 'both', 'neither'], a: 0 }
+    ]
+  },
+  {
+    id: 56, div: 6, emoji: "🔒", title: "Local vs Global",
+    intro: "Variables made inside def stay inside that def.",
+    steps: [
+      { type: 'concept', title: 'Local scope', body: 'A variable created inside a function is <b>local</b>. It is not visible outside the function.' },
+      { type: 'code', code: 'def make():\n    secret = 42\n    print(secret)\n\nmake()\n# print(secret)  ← would error: secret is local' }
+    ],
+    quiz: [
+      { q: 'Where can a variable made inside def be used?', opts: ['anywhere', 'only inside that function', 'only outside', 'on disk'], a: 1 },
+      { q: 'Trying to print a local variable from outside the function gives…', opts: ['its value', 'None', 'an error', 'True'], a: 2 },
+      { q: 'A variable inside a function is called…', opts: ['public', 'global', 'local', 'static'], a: 2 }
+    ]
+  },
+  {
+    id: 57, div: 6, emoji: "🎯", title: "Chain Calls",
+    intro: "Use one function inside another. Pass it through.",
+    steps: [
+      { type: 'concept', title: 'Calling functions in functions', body: 'A function can call another function. The result of one becomes input to the next.' },
+      { type: 'code', code: 'def double(x):\n    return x * 2\n\ndef plus_one(x):\n    return x + 1\n\nprint(plus_one(double(3)))   # 7' }
+    ],
+    quiz: [
+      { q: 'Output?\ndef d(x): return x*2\ndef p(x): return x+1\nprint(d(p(2)))', opts: ['5', '6', '7', '4'], a: 1 },
+      { q: 'In f(g(5)), which runs first?', opts: ['f', 'g', 'both at once', 'neither'], a: 1 },
+      { q: 'Functions can call other functions: True or False?', opts: ['True', 'False', 'only if global', 'only if local'], a: 0 }
+    ]
+  },
+  {
+    id: 58, div: 6, emoji: "📋", title: "Function + List",
+    intro: "Pass a list in. Loop over it inside.",
+    steps: [
+      { type: 'concept', title: 'Functions with lists', body: 'Lists are values too — pass them as arguments. Loop over them inside the function.' },
+      { type: 'code', code: 'def shout_all(names):\n    for n in names:\n        print(n.upper())\n\nshout_all(["ken", "ali"])' }
+    ],
+    quiz: [
+      { q: 'A function can accept a list as input: True or False?', opts: ['True', 'False', 'only ints', 'only strings'], a: 0 },
+      { q: 'Output?\ndef show(a):\n    for x in a:\n        print(x)\nshow([1,2])', opts: ['only 1', 'only 2', '1 then 2', 'nothing'], a: 2 },
+      { q: 'Inside the function, the list parameter behaves like…', opts: ['a number', 'a normal list', 'a string', 'a function'], a: 1 }
+    ]
+  },
+  {
+    id: 59, div: 6, emoji: "➕", title: "Loops Inside Functions",
+    intro: "Build helper plays. Add 'em up.",
+    steps: [
+      { type: 'concept', title: 'Sum a list', body: 'Set total to 0, loop and add each item, then return total.' },
+      { type: 'code', code: 'def sum_all(nums):\n    total = 0\n    for n in nums:\n        total += n\n    return total\n\nprint(sum_all([1, 2, 3, 4]))   # 10' }
+    ],
+    quiz: [
+      { q: 'sum_all([1,2,3]) returns…', opts: ['3', '5', '6', '7'], a: 2 },
+      { q: 'sum_all([]) returns…', opts: ['0', 'None', 'error', '1'], a: 0 },
+      { q: 'Inside sum_all, total must start at…', opts: ['1', '0', 'None', 'the first item'], a: 1 }
+    ]
+  },
+  {
+    id: 60, div: 6, emoji: "👑", title: "Final Boss",
+    intro: "Build a mini-quiz. input + if/else + functions = victory.",
+    steps: [
+      { type: 'concept', title: 'Everything together', body: 'A function asks a question, checks the answer, returns 1 for right and 0 for wrong. Add up scores at the end.' },
+      { type: 'code', code: 'def ask(q, correct):\n    ans = input(q + " ")\n    if ans == correct:\n        print("Right!")\n        return 1\n    print("Nope.")\n    return 0\n\nscore = 0\nscore += ask("2+2?", "4")\nscore += ask("Capital of Japan?", "Tokyo")\nprint("Score:", score)' }
+    ],
+    quiz: [
+      { q: 'In the boss code, what does ask return when wrong?', opts: ['1', '0', 'None', '"wrong"'], a: 1 },
+      { q: 'Why use score += ask(...) instead of score = ask(...)?', opts: ['shorter to type', 'to keep adding to total', 'to reset score', 'no real reason'], a: 1 },
+      { q: 'Combining input + if/else + functions gives you a…', opts: ['list', 'string', 'mini program', 'comment'], a: 2 }
+    ]
+  }
+];
+
+
+window.addEventListener('DOMContentLoaded', () => {
+  // ============================================================
+  // CURRICULUM SAFETY (defaults so shell still renders alone)
+  // The merge step injects the real COACHES / DIVISIONS / STAGES
+  // above. Until then, fall back to empty arrays.
+  // ============================================================
+  const _C = (typeof COACHES !== 'undefined') ? COACHES : [];
+  const _D = (typeof DIVISIONS !== 'undefined') ? DIVISIONS : [];
+  const _S = (typeof STAGES !== 'undefined') ? STAGES : [];
+
+  // ============================================================
+  // STATE
+  // ============================================================
+  const LS = {
+    get(k, d) { try { const v = localStorage.getItem('cs_' + k); return v == null ? d : JSON.parse(v); } catch { return d; } },
+    set(k, v) { try { localStorage.setItem('cs_' + k, JSON.stringify(v)); } catch {} },
+    raw(k) { try { return localStorage.getItem('cs_' + k); } catch { return null; } },
+    rm(k) { try { localStorage.removeItem('cs_' + k); } catch {} }
+  };
+  const state = {
+    avatar: LS.get('avatar', null),
+    progress: LS.get('progress', {}),
+    xp: LS.get('xp', 0),
+    streak: LS.get('streak', 0),
+    longestStreak: LS.get('longestStreak', 0),
+    lastDate: LS.get('lastDate', null),
+    currentDivision: LS.get('currentDivision', _D[0] ? _D[0].id : null)
+  };
+  function saveAll() {
+    LS.set('avatar', state.avatar);
+    LS.set('progress', state.progress);
+    LS.set('xp', state.xp);
+    LS.set('streak', state.streak);
+    LS.set('longestStreak', state.longestStreak);
+    LS.set('lastDate', state.lastDate);
+    LS.set('currentDivision', state.currentDivision);
+  }
+
+  // ============================================================
+  // HELPERS
+  // ============================================================
+  function todayStr() {
+    const d = new Date(); d.setHours(0,0,0,0);
+    return d.toISOString().slice(0, 10);
+  }
+  function bumpStreak() {
+    const today = todayStr();
+    if (state.lastDate === today) return;
+    if (state.lastDate) {
+      const d1 = new Date(state.lastDate);
+      const d2 = new Date(today);
+      const days = Math.round((d2 - d1) / 86400000);
+      state.streak = days === 1 ? state.streak + 1 : 1;
+    } else {
+      state.streak = 1;
+    }
+    if (state.streak > state.longestStreak) state.longestStreak = state.streak;
+    state.lastDate = today;
+  }
+  function stagesByDivision(divId) {
+    return _S.filter(s => s.div === divId).sort((a,b) => a.id - b.id);
+  }
+  function stageById(id) { return _S.find(s => s.id === id); }
+  function divisionById(id) { return _D.find(d => d.id === id); }
+  function divisionIndex(id) { return _D.findIndex(d => d.id === id); }
+  function isStageDone(id) { return !!(state.progress[id] && state.progress[id].completed); }
+  function stageStars(id) { return (state.progress[id] && state.progress[id].stars) || 0; }
+  function divisionDoneCount(divId) {
+    return stagesByDivision(divId).filter(s => isStageDone(s.id)).length;
+  }
+  function divisionStars(divId) {
+    return stagesByDivision(divId).reduce((sum, s) => sum + stageStars(s.id), 0);
+  }
+  function totalDone() { return _S.filter(s => isStageDone(s.id)).length; }
+  function totalStars() { return _S.reduce((sum, s) => sum + stageStars(s.id), 0); }
+  function divisionsComplete() { return _D.filter(d => divisionDoneCount(d.id) >= stagesByDivision(d.id).length && stagesByDivision(d.id).length > 0).length; }
+
+  function isDivisionUnlocked(divId) {
+    const idx = divisionIndex(divId);
+    if (idx <= 0) return true;
+    const prev = _D[idx - 1];
+    const prevStages = stagesByDivision(prev.id);
+    if (prevStages.length === 0) return true;
+    return prevStages.every(s => isStageDone(s.id));
+  }
+  function isStageUnlocked(stageId) {
+    const stage = stageById(stageId);
+    if (!stage) return false;
+    if (!isDivisionUnlocked(stage.div)) return false;
+    const sib = stagesByDivision(stage.div);
+    const myIdx = sib.findIndex(s => s.id === stageId);
+    if (myIdx <= 0) return true;
+    return isStageDone(sib[myIdx - 1].id);
+  }
+  function nextStageInDivision(divId) {
+    const sib = stagesByDivision(divId);
+    return sib.find(s => !isStageDone(s.id)) || null;
+  }
+  function levelForXp(xp) {
+    if (xp >= 3000) return { lv: 4, name: 'Legend', next: null };
+    if (xp >= 1500) return { lv: 3, name: 'Captain', next: 3000 };
+    if (xp >= 500)  return { lv: 2, name: 'Pro', next: 1500 };
+    return { lv: 1, name: 'Rookie', next: 500 };
+  }
+  function avatarEmoji(id) {
+    return id === 'mage' ? '🧙' : id === 'captain' ? '🛡️' : '⚽';
+  }
+  function avatarName(id) {
+    return id === 'mage' ? 'Mage' : id === 'captain' ? 'Captain' : 'Striker';
+  }
+  function avatarClass(id) {
+    return id === 'mage' ? 'mage' : id === 'captain' ? 'cap' : '';
+  }
+
+  // ============================================================
+  // SYNTAX HIGHLIGHTER (single-pass tokenizer, no nested spans)
+  // ============================================================
+  function highlight(code) {
+    const KW = new Set(['def','return','if','elif','else','for','while','in','and','or','not','True','False','None','break','continue','import','from','as','pass','class','try','except','finally','raise','with','lambda','global','nonlocal','is','yield']);
+    const FN = new Set(['print','len','range','input','int','float','str','bool','list','dict','tuple','set','abs','round','min','max','sum','type','sorted','enumerate','zip','map','filter','open','isinstance','reversed','any','all']);
+    let html = '';
+    let i = 0;
+    const n = code.length;
+    function esc(c) { return c==='&'?'&amp;':c==='<'?'&lt;':c==='>'?'&gt;':c; }
+    while (i < n) {
+      const c = code[i];
+      if (c === '#') {
+        let j = code.indexOf('\n', i); if (j === -1) j = n;
+        html += '<span class="com">' + code.slice(i,j).split('').map(esc).join('') + '</span>';
+        i = j;
+      } else if (c === '"' || c === "'") {
+        const quote = c; let j = i+1;
+        while (j < n && code[j] !== quote) { if (code[j] === '\\') j++; j++; }
+        j = Math.min(j+1, n);
+        html += '<span class="str">' + code.slice(i,j).split('').map(esc).join('') + '</span>';
+        i = j;
+      } else if (/[0-9]/.test(c)) {
+        let j = i;
+        while (j < n && /[0-9.]/.test(code[j])) j++;
+        html += '<span class="num">' + code.slice(i,j) + '</span>';
+        i = j;
+      } else if (/[A-Za-z_]/.test(c)) {
+        let j = i;
+        while (j < n && /[A-Za-z0-9_]/.test(code[j])) j++;
+        const word = code.slice(i,j);
+        const isCall = code[j] === '(';
+        let cls = '';
+        if (KW.has(word)) cls = 'kw';
+        else if (isCall && FN.has(word)) cls = 'fn';
+        else if (word === 'True' || word === 'False' || word === 'None') cls = 'kw';
+        html += cls ? '<span class="' + cls + '">' + word + '</span>' : word;
+        i = j;
+      } else {
+        html += esc(c);
+        i++;
+      }
+    }
+    return html;
+  }
+
+  // ============================================================
+  // NAV
+  // ============================================================
+  function switchScreen(id, opts) {
+    opts = opts || {};
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    const el = document.getElementById(id);
+    if (el) el.classList.add('active');
+    document.querySelectorAll('.nav-btn').forEach(b => {
+      b.classList.toggle('active', b.dataset.screen === id);
+    });
+    if (id === 'homeScreen') renderHome();
+    else if (id === 'stagesScreen') renderStages(opts.divId || state.currentDivision);
+    else if (id === 'stageScreen') {/* called by openStage */}
+    else if (id === 'trophyScreen') renderTrophies();
+    else if (id === 'profileScreen') renderProfile();
+    window.scrollTo(0, 0);
+  }
+
+  document.querySelectorAll('.nav-btn').forEach(b => {
+    b.addEventListener('click', () => {
+      const id = b.dataset.screen;
+      if (b.dataset.jump === 'current' && id === 'stagesScreen') {
+        // Pick best division: first non-complete unlocked, else current
+        let target = state.currentDivision;
+        for (const d of _D) {
+          if (!isDivisionUnlocked(d.id)) break;
+          const next = nextStageInDivision(d.id);
+          if (next) { target = d.id; break; }
+        }
+        switchScreen('stagesScreen', { divId: target });
+      } else {
+        switchScreen(id);
+      }
+    });
+  });
+
+  // ============================================================
+  // HEADER + STATS
+  // ============================================================
+  function renderHeader() {
+    document.getElementById('avatarBadge').textContent = avatarEmoji(state.avatar);
+    const lv = levelForXp(state.xp);
+    document.getElementById('lvlPill').textContent = 'Lv ' + lv.lv;
+    document.getElementById('xpPill').textContent = '⭐ ' + state.xp;
+    document.getElementById('streakPill').textContent = '🔥 ' + state.streak;
+  }
+
+  // ============================================================
+  // HOME — DIVISION LADDER
+  // ============================================================
+  function renderHome() {
+    renderHeader();
+    document.getElementById('metaStages').textContent = totalDone() + ' / ' + _S.length;
+    document.getElementById('metaStars').textContent = totalStars() + ' / ' + (_S.length * 3);
+    document.getElementById('metaDivs').textContent = divisionsComplete() + ' / ' + _D.length;
+
+    const list = document.getElementById('divisionsList');
+    list.innerHTML = '';
+    if (_D.length === 0) {
+      list.innerHTML = '<div class="step-card"><p style="color:var(--text2)">Curriculum loading… check back in a moment.</p></div>';
+      return;
+    }
+    _D.forEach((div, idx) => {
+      const stages = stagesByDivision(div.id);
+      const done = stages.filter(s => isStageDone(s.id)).length;
+      const total = stages.length;
+      const unlocked = isDivisionUnlocked(div.id);
+      const complete = total > 0 && done >= total;
+      const coach = _C[div.coachIdx] || { name: 'Coach', tagline: '' };
+      const card = document.createElement('div');
+      card.className = 'div-card' + (unlocked ? '' : ' locked') + (complete ? ' complete' : '');
+      card.style.setProperty('--div-color', div.color || 'var(--accent)');
+      // Build dot row
+      let dotsHtml = '<div class="dot-row">';
+      for (let i = 0; i < Math.max(total, 10); i++) {
+        const s = stages[i];
+        let cls = 'dot';
+        if (!s) cls += ' locked';
+        else if (isStageDone(s.id)) {
+          cls += stageStars(s.id) === 3 ? ' star3' : ' done';
+        } else if (isStageUnlocked(s.id)) cls += ' active';
+        else cls += ' locked';
+        dotsHtml += '<span class="' + cls + '"></span>';
+      }
+      dotsHtml += '</div>';
+      const status = !unlocked ? '🔒 Locked' : complete ? '✅ Cleared' : (done + '/' + total);
+      card.innerHTML =
+        '<div class="div-card-top">' +
+          '<div class="div-crest">' + (div.crest || '🏟️') + '</div>' +
+          '<div class="div-info">' +
+            '<div class="div-name">' + (idx+1) + '. ' + (div.name || 'Division ' + (idx+1)) + '</div>' +
+            '<div class="div-sub">' + (div.subtitle || '') + '</div>' +
+            '<div class="div-coach"><b>' + coach.name + '</b> · ' + (coach.tagline || '') + '</div>' +
+          '</div>' +
+          '<div class="div-pill' + (complete ? ' complete' : '') + '">' + status + '</div>' +
+        '</div>' +
+        dotsHtml;
+      if (unlocked) {
+        card.addEventListener('click', () => {
+          state.currentDivision = div.id;
+          saveAll();
+          switchScreen('stagesScreen', { divId: div.id });
+        });
+      }
+      list.appendChild(card);
+    });
+
+    // Hero blurb
+    const total = totalDone();
+    let blurb = 'Climb six divisions. Beat 10 stages each. Earn the Legend crown.';
+    if (total > 0 && total < 15) blurb = 'Solid start. Keep the streak alive — one stage a day.';
+    else if (total >= 15 && total < 30) blurb = 'You\'re finding your rhythm. Mid-table push incoming.';
+    else if (total >= 30 && total < 45) blurb = 'Top half. The big leagues are calling.';
+    else if (total >= 45 && total < 60) blurb = 'Final stretch. Don\'t blink — finish line in sight.';
+    else if (total >= 60) blurb = '🏆 LEGEND. You cleared all 60 stages. Replay any time.';
+    document.getElementById('heroBlurb').textContent = blurb;
+  }
+
+  // ============================================================
+  // STAGES SCREEN
+  // ============================================================
+  function renderStages(divId) {
+    state.currentDivision = divId;
+    saveAll();
+    const div = divisionById(divId);
+    const screen = document.getElementById('stagesScreen');
+    if (!div) { screen.innerHTML = '<p style="color:var(--text2)">Pick a division from Home.</p>'; return; }
+    const coach = _C[div.coachIdx] || { name: 'Coach', tagline: '' };
+    const stages = stagesByDivision(divId);
+    screen.style.setProperty('--div-color', div.color || 'var(--accent)');
+    let html = '';
+    html += '<button class="back-btn" id="stagesBack">← Ladder</button>';
+    html += '<div class="stages-hero">' +
+              '<div class="stages-hero-row">' +
+                '<div class="crest">' + (div.crest || '🏟️') + '</div>' +
+                '<div>' +
+                  '<h2>' + (div.name || 'Division') + '</h2>' +
+                  '<div style="font-size:13px;opacity:.85;">' + (div.subtitle || '') + '</div>' +
+                '</div>' +
+              '</div>' +
+              '<div class="coach-line"><b>' + coach.name + '</b> — ' + (coach.tagline || '') + '</div>' +
+            '</div>';
+    html += '<div class="section-title">Stages</div>';
+    if (stages.length === 0) {
+      html += '<div class="step-card"><p style="color:var(--text2)">No stages yet — curriculum coming soon.</p></div>';
+    } else {
+      const nextId = (nextStageInDivision(divId) || {}).id;
+      stages.forEach((s, i) => {
+        const done = isStageDone(s.id);
+        const unlocked = isStageUnlocked(s.id);
+        const stars = stageStars(s.id);
+        const status = !unlocked ? '🔒' : done ? '✅' : '▶️';
+        const cls = 'stage-card' + (done ? ' done' : '') + (!unlocked ? ' locked' : '') + (s.id === nextId && !done ? ' next' : '');
+        const starHtml = done ? '<div class="stage-stars">' + '⭐'.repeat(stars) + '☆'.repeat(3 - stars) + '</div>' : '';
+        html += '<div class="' + cls + '" data-stage="' + s.id + '">' +
+                  '<div class="stage-icon">' + (s.emoji || '🎯') + '</div>' +
+                  '<div class="stage-meta">' +
+                    '<div class="stage-title">Stage ' + (i+1) + ' · ' + (s.title || 'Untitled') + '</div>' +
+                    '<div class="stage-intro">' + (s.intro || '') + '</div>' +
+                    starHtml +
+                  '</div>' +
+                  '<div class="stage-status">' + status + '</div>' +
+                '</div>';
+      });
+    }
+    screen.innerHTML = html;
+    document.getElementById('stagesBack').addEventListener('click', () => switchScreen('homeScreen'));
+    screen.querySelectorAll('.stage-card').forEach(c => {
+      const sid = c.getAttribute('data-stage');
+      const stage = stageById(sid) || stageById(parseInt(sid, 10));
+      if (!stage) return;
+      if (!isStageUnlocked(stage.id)) return;
+      c.addEventListener('click', () => openStage(stage.id));
+    });
+  }
+
+  // ============================================================
+  // STAGE (LESSON + QUIZ)
+  // ============================================================
+  function openStage(id) {
+    const stage = stageById(id);
+    if (!stage) return;
+    if (!isStageUnlocked(id)) { toast('Locked — clear the previous stage first.'); return; }
+    const div = divisionById(stage.div) || {};
+    const coach = _C[stage.div - 1] || { name: 'Coach', tagline: '' };
+
+    switchScreen('stageScreen');
+    const screen = document.getElementById('stageScreen');
+    screen.style.setProperty('--div-color', div.color || 'var(--accent)');
+    screen.innerHTML = '';
+
+    // Back
+    const back = document.createElement('button');
+    back.className = 'back-btn';
+    back.textContent = '← Back to ' + (div.name || 'Stages');
+    back.addEventListener('click', () => switchScreen('stagesScreen', { divId: stage.div }));
+    screen.appendChild(back);
+
+    // Hero
+    const hero = document.createElement('div');
+    hero.className = 'lesson-hero';
+    const stageNumInDiv = ((stage.id - 1) % 10) + 1;
+    let heroHtml =
+      '<div class="badge-row"><span class="crest-mini">' + (div.crest || '🏟️') + '</span>' +
+      (div.name || 'Division') + ' · Stage ' + stageNumInDiv + '</div>' +
+      '<h2>' + (stage.emoji || '🎯') + ' ' + (stage.title || 'Untitled') + '</h2>' +
+      '<p class="intro">' + (stage.intro || '') + '</p>';
+    const cQuote = coach.tagline;
+    if (cQuote) {
+      heroHtml += '<div class="coach-quote"><b>' + (coach.name || 'Coach') + ':</b> ' + cQuote + '</div>';
+    }
+    hero.innerHTML = heroHtml;
+    screen.appendChild(hero);
+
+    // Steps
+    (stage.steps || []).forEach((step, i) => {
+      const card = document.createElement('div');
+      card.className = 'step-card';
+      if (step.type === 'concept') {
+        card.innerHTML = '<div class="step-label">Step ' + (i+1) + ' — Idea</div>' +
+                         '<h3>' + (step.title || '') + '</h3>' +
+                         '<p>' + (step.body || '') + '</p>';
+      } else if (step.type === 'code') {
+        card.innerHTML = '<div class="step-label">Try this</div>' +
+                         (step.title ? '<h3>' + step.title + '</h3>' : '') +
+                         '<pre class="code">' + highlight(step.code || '') + '</pre>' +
+                         (step.note ? '<p style="margin-top:6px;color:var(--text2);font-size:13px;">' + step.note + '</p>' : '');
+      } else {
+        card.innerHTML = '<p>' + (step.body || '') + '</p>';
+      }
+      screen.appendChild(card);
+    });
+
+    // Quiz
+    const quizHead = document.createElement('div');
+    quizHead.className = 'step-card';
+    const qCount = (stage.quiz || []).length;
+    quizHead.innerHTML = '<div class="step-label">Match Time</div>' +
+                        '<h3>Quiz · ' + qCount + ' questions</h3>' +
+                        '<p style="color:var(--text2);font-size:13px;">Get 2 of 3 to pass. All 3 = max stars.</p>' +
+                        '<div class="quiz-progress" id="quizProg"></div>';
+    screen.appendChild(quizHead);
+
+    const progEl = quizHead.querySelector('#quizProg');
+    for (let i = 0; i < qCount; i++) {
+      const seg = document.createElement('span');
+      seg.className = 'qp' + (i === 0 ? ' active' : '');
+      seg.dataset.qi = i;
+      progEl.appendChild(seg);
+    }
+
+    const answered = {};
+    let correctCount = 0;
+
+    (stage.quiz || []).forEach((q, qi) => {
+      const qBox = document.createElement('div');
+      qBox.className = 'quiz';
+      const lines = (q.q || '').split('\n');
+      const qFirst = lines[0];
+      const qRest = lines.slice(1).join('\n');
+      let inner = '<div class="quiz-q"><span class="q-num">Q' + (qi+1) + '.</span>' + qFirst + '</div>';
+      if (qRest.trim()) inner += '<pre class="code" style="margin-top:0;">' + highlight(qRest) + '</pre>';
+      qBox.innerHTML = inner;
+      (q.opts || []).forEach((opt, oi) => {
+        const btn = document.createElement('button');
+        btn.className = 'quiz-opt';
+        btn.type = 'button';
+        btn.textContent = opt;
+        btn.addEventListener('click', () => {
+          if (answered[qi]) return;
+          answered[qi] = true;
+          const isRight = oi === q.a;
+          if (isRight) correctCount++;
+          Array.from(qBox.querySelectorAll('.quiz-opt')).forEach((b, bi) => {
+            b.classList.add('locked');
+            if (bi === q.a) b.classList.add('correct');
+            else if (bi === oi) b.classList.add('wrong');
+          });
+          const seg = progEl.querySelector('.qp[data-qi="' + qi + '"]');
+          if (seg) {
+            seg.classList.remove('active');
+            seg.classList.add(isRight ? 'ok' : 'no');
+          }
+          const nextSeg = progEl.querySelector('.qp[data-qi="' + (qi+1) + '"]');
+          if (nextSeg) nextSeg.classList.add('active');
+          const fb = document.createElement('div');
+          fb.className = 'quiz-feedback ' + (isRight ? 'ok' : 'no');
+          fb.textContent = isRight
+            ? ('✅ ' + (q.explainOk || 'Correct!'))
+            : ('❌ ' + (q.explainNo || 'Not quite — the right answer is highlighted.'));
+          qBox.appendChild(fb);
+          if (Object.keys(answered).length === qCount) {
+            setTimeout(() => finishStage(stage, correctCount), 350);
+          }
+        });
+        qBox.appendChild(btn);
+      });
+      screen.appendChild(qBox);
+    });
+  }
+
+  function finishStage(stage, correctCount) {
+    const total = (stage.quiz || []).length || 1;
+    const stars = correctCount === total ? 3 : (correctCount === total - 1 ? 2 : 1);
+    const passed = correctCount >= 2;
+    const screen = document.getElementById('stageScreen');
+    const div = divisionById(stage.div) || {};
+
+    const card = document.createElement('div');
+    card.className = 'complete-card' + (passed ? '' : ' fail');
+    let xpDelta = 0;
+    let firstClear = false;
+    if (passed) {
+      const prev = state.progress[stage.id] || {};
+      firstClear = !prev.completed;
+      const newStars = Math.max(prev.stars || 0, stars);
+      state.progress[stage.id] = { completed: true, stars: newStars, date: todayStr() };
+      if (firstClear) {
+        xpDelta = 50 + (stars - 1) * 25;
+        state.xp += xpDelta;
+        bumpStreak();
+      } else if (stars > (prev.stars || 0)) {
+        xpDelta = (stars - (prev.stars || 0)) * 15;
+        state.xp += xpDelta;
+      }
+      saveAll();
+    }
+    card.innerHTML =
+      '<h2>' + (passed ? 'Stage Cleared!' : 'Almost!') + '</h2>' +
+      '<div class="stars-big">' + (passed ? '⭐'.repeat(stars) + '☆'.repeat(3-stars) : '☆☆☆') + '</div>' +
+      '<p>Score ' + correctCount + ' / ' + total + (passed ? '' : ' — need 2/3 to pass.') + '</p>' +
+      (xpDelta > 0 ? '<div class="xp-row">+ ' + xpDelta + ' XP</div>' : '');
+    screen.appendChild(card);
+
+    // Buttons row
+    const btnWrap = document.createElement('div');
+    btnWrap.style.cssText = 'display:flex;flex-direction:column;gap:8px;margin-top:10px;';
+    if (passed) {
+      const sib = stagesByDivision(stage.div);
+      const myIdx = sib.findIndex(s => s.id === stage.id);
+      const next = sib[myIdx + 1];
+      const divDone = sib.every(s => isStageDone(s.id));
+      if (next && isStageUnlocked(next.id)) {
+        const b = document.createElement('button');
+        b.className = 'btn'; b.type = 'button';
+        b.textContent = 'Next Stage →';
+        b.addEventListener('click', () => openStage(next.id));
+        btnWrap.appendChild(b);
+      }
+      const b2 = document.createElement('button');
+      b2.className = 'btn btn-ghost'; b2.type = 'button';
+      b2.textContent = 'Back to Division';
+      b2.addEventListener('click', () => switchScreen('stagesScreen', { divId: stage.div }));
+      btnWrap.appendChild(b2);
+      // Cinematic if division complete
+      if (divDone && firstClear) {
+        setTimeout(() => showCinematic(div), 600);
+      }
+      // Level-up celebrate
+      const lvBefore = levelForXp(state.xp - xpDelta).lv;
+      const lvAfter = levelForXp(state.xp).lv;
+      if (lvAfter > lvBefore) {
+        toast('LEVEL UP! ' + levelForXp(state.xp).name);
+      }
+    } else {
+      const b = document.createElement('button');
+      b.className = 'btn'; b.type = 'button';
+      b.textContent = 'Try Again';
+      b.addEventListener('click', () => openStage(stage.id));
+      btnWrap.appendChild(b);
+      const b2 = document.createElement('button');
+      b2.className = 'btn btn-ghost'; b2.type = 'button';
+      b2.textContent = 'Back to Division';
+      b2.addEventListener('click', () => switchScreen('stagesScreen', { divId: stage.div }));
+      btnWrap.appendChild(b2);
+    }
+    screen.appendChild(btnWrap);
+    setTimeout(() => card.scrollIntoView({ behavior: 'smooth', block: 'center' }), 80);
+    renderHeader();
+  }
+
+  // ============================================================
+  // CINEMATIC
+  // ============================================================
+  function showCinematic(div) {
+    const coach = _C[div.coachIdx] || { name: 'Coach', tagline: '' };
+    document.getElementById('cineCrest').textContent = div.crest || '🏆';
+    document.getElementById('cineCrest').style.filter = 'drop-shadow(0 0 22px ' + (div.color || 'var(--accent)') + ')';
+    document.getElementById('cineTitle').textContent = (div.name || 'DIVISION') + ' CLEARED';
+    document.getElementById('cineSub').textContent = div.subtitle || 'You crushed all 10 stages.';
+    document.getElementById('cineCoach').innerHTML =
+      '<b>' + (coach.name || 'Coach') + ':</b>' +
+      (coach.tagline || 'Onwards. The next division is bigger.');
+    const cine = document.getElementById('cinematic');
+    cine.hidden = false;
+  }
+  document.getElementById('cineBtn').addEventListener('click', () => {
+    document.getElementById('cinematic').hidden = true;
+    // Move to next division if any
+    const idx = divisionIndex(state.currentDivision);
+    const next = _D[idx + 1];
+    if (next) {
+      state.currentDivision = next.id;
+      saveAll();
+      switchScreen('stagesScreen', { divId: next.id });
+    } else {
+      switchScreen('homeScreen');
+    }
+  });
+
+  // ============================================================
+  // TROPHIES
+  // ============================================================
+  function renderTrophies() {
+    const row = document.getElementById('crestRow');
+    row.innerHTML = '';
+    _D.forEach((d, i) => {
+      const stages = stagesByDivision(d.id);
+      const done = stages.filter(s => isStageDone(s.id)).length;
+      const complete = stages.length > 0 && done >= stages.length;
+      const cell = document.createElement('div');
+      cell.className = 'crest-cell' + (complete ? ' complete' : '');
+      cell.style.setProperty('--cc', d.color || 'var(--accent)');
+      cell.innerHTML =
+        (complete ? (d.crest || '🏟️') : '🔒') +
+        '<span class="cc-num">' + (i+1) + '</span>';
+      row.appendChild(cell);
+    });
+
+    const board = document.getElementById('badgeBoard');
+    board.innerHTML = '';
+    _D.forEach(d => {
+      const stages = stagesByDivision(d.id);
+      const sect = document.createElement('div');
+      sect.className = 'div-section';
+      sect.innerHTML =
+        '<div class="ds-head"><span class="dot-c" style="--ds-col:' + (d.color || 'var(--accent)') + '"></span>' +
+        (d.name || 'Division') + '</div>';
+      const grid = document.createElement('div');
+      grid.className = 'badge-grid';
+      stages.forEach(s => {
+        const earned = isStageDone(s.id);
+        const stars = stageStars(s.id);
+        const b = document.createElement('div');
+        b.className = 'badge ' + (earned ? 'earned' : 'locked');
+        b.style.setProperty('--bcol', d.color || 'var(--accent)');
+        b.innerHTML = (earned ? (s.emoji || '🎯') : '🔒') +
+          (earned ? '<span class="stars-mini">' + '⭐'.repeat(stars) + '</span>' : '');
+        grid.appendChild(b);
+      });
+      // Pad to 10 cells if fewer
+      for (let i = stages.length; i < 10; i++) {
+        const b = document.createElement('div');
+        b.className = 'badge locked';
+        b.textContent = '🔒';
+        grid.appendChild(b);
+      }
+      sect.appendChild(grid);
+      board.appendChild(sect);
+    });
+  }
+
+  // ============================================================
+  // PROFILE
+  // ============================================================
+  function renderProfile() {
+    const a = state.avatar || 'striker';
+    const ava = document.getElementById('bigAva');
+    ava.textContent = avatarEmoji(a);
+    ava.className = 'big-ava ' + avatarClass(a);
+    document.getElementById('profileName').textContent = avatarName(a);
+    const lv = levelForXp(state.xp);
+    document.getElementById('profileLvl').textContent = 'Level ' + lv.lv + ' — ' + lv.name;
+    document.getElementById('pXp').textContent = state.xp;
+    document.getElementById('pStars').textContent = totalStars();
+    document.getElementById('pStreak').textContent = state.streak;
+    document.getElementById('pLongest').textContent = state.longestStreak;
+
+    const wrap = document.getElementById('profileDivBars');
+    wrap.innerHTML = '';
+    _D.forEach(d => {
+      const stages = stagesByDivision(d.id);
+      const done = stages.filter(s => isStageDone(s.id)).length;
+      const total = stages.length || 1;
+      const pct = Math.round((done / total) * 100);
+      const row = document.createElement('div');
+      row.className = 'div-prog-row';
+      row.innerHTML =
+        '<div class="top">' +
+          '<span class="crest-mini">' + (d.crest || '🏟️') + '</span>' +
+          '<span class="nm">' + (d.name || 'Division') + '</span>' +
+          '<span class="pc">' + done + ' / ' + total + '</span>' +
+        '</div>' +
+        '<div class="pbar"><div class="pbar-fill" style="--pcol:' + (d.color || 'var(--accent)') + ';width:' + pct + '%"></div></div>';
+      wrap.appendChild(row);
+    });
+  }
+
+  // ============================================================
+  // RESET / CHANGE AVATAR
+  // ============================================================
+  document.getElementById('resetBtn').addEventListener('click', () => {
+    confirmDialog('Reset everything?', 'All XP, stars, streak and unlocks will be wiped. This cannot be undone.', () => {
+      Object.keys(state.progress).forEach(k => delete state.progress[k]);
+      state.xp = 0;
+      state.streak = 0;
+      state.longestStreak = 0;
+      state.lastDate = null;
+      state.currentDivision = _D[0] ? _D[0].id : null;
+      saveAll();
+      toast('Progress reset.');
+      renderHome();
+      renderHeader();
+      switchScreen('homeScreen');
+    });
+  });
+  document.getElementById('changeAvaBtn').addEventListener('click', () => {
+    document.getElementById('avatarPicker').hidden = false;
+  });
+
+  // ============================================================
+  // CONFIRM DIALOG
+  // ============================================================
+  let _confirmCb = null;
+  function confirmDialog(title, msg, onYes) {
+    document.getElementById('confirmTitle').textContent = title;
+    document.getElementById('confirmMsg').textContent = msg;
+    _confirmCb = onYes;
+    document.getElementById('confirmBack').hidden = false;
+  }
+  document.getElementById('confirmYes').addEventListener('click', () => {
+    document.getElementById('confirmBack').hidden = true;
+    if (_confirmCb) _confirmCb();
+    _confirmCb = null;
+  });
+  document.getElementById('confirmNo').addEventListener('click', () => {
+    document.getElementById('confirmBack').hidden = true;
+    _confirmCb = null;
+  });
+
+  // ============================================================
+  // TOAST
+  // ============================================================
+  let _toastTimer = null;
+  function toast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    if (_toastTimer) clearTimeout(_toastTimer);
+    _toastTimer = setTimeout(() => t.classList.remove('show'), 2400);
+  }
+
+  // ============================================================
+  // AVATAR PICKER
+  // ============================================================
+  document.querySelectorAll('#avatarPicker .avatar-card').forEach(card => {
+    card.addEventListener('click', () => {
+      const a = card.getAttribute('data-ava');
+      state.avatar = a;
+      saveAll();
+      document.getElementById('avatarPicker').hidden = true;
+      renderHeader();
+      renderProfile();
+      toast('Welcome, ' + avatarName(a) + '!');
+    });
+  });
+
+  // ============================================================
+  // PWA INSTALL
+  // ============================================================
+  let deferredPrompt = null;
+  const installBar = document.getElementById('installBar');
+  const installBtn = document.getElementById('installBtn');
+  const installDismiss = document.getElementById('installDismiss');
+  const iosSheet = document.getElementById('iosSheet');
+  const iosClose = document.getElementById('iosClose');
+
+  function isStandalone() {
+    return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+  }
+  function isIOS() {
+    return /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
+  }
+  if (installBar) {
+    if (!isStandalone() && !LS.raw('installDismissed') && isIOS()) {
+      installBar.hidden = false;
+    }
+    window.addEventListener('beforeinstallprompt', e => {
+      e.preventDefault();
+      deferredPrompt = e;
+      if (!isStandalone() && !LS.raw('installDismissed')) installBar.hidden = false;
+    });
+    installBtn.addEventListener('click', async () => {
+      if (deferredPrompt) {
+        deferredPrompt.prompt();
+        const { outcome } = await deferredPrompt.userChoice;
+        if (outcome === 'accepted') installBar.hidden = true;
+        deferredPrompt = null;
+      } else if (isIOS()) {
+        iosSheet.hidden = false;
+      }
+    });
+    installDismiss.addEventListener('click', () => {
+      installBar.hidden = true;
+      LS.set('installDismissed', 1);
+    });
+    iosClose.addEventListener('click', () => { iosSheet.hidden = true; });
+    window.addEventListener('appinstalled', () => {
+      installBar.hidden = true;
+      LS.set('installDismissed', 1);
+    });
+  }
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('/sw.js').catch(err => console.warn('SW reg failed', err));
+    });
+  }
+
+  // ============================================================
+  // BOOT
+  // ============================================================
+  if (!state.avatar) {
+    document.getElementById('avatarPicker').hidden = false;
+  }
+  renderHeader();
+  renderHome();
+});
+</script>
+</body>
+</html>
